@@ -1,208 +1,196 @@
-"use client";
+import type { Metadata } from "next";
+import { Article, LegalPage, Table } from "@/components/legal";
 
-import Link from "next/link";
-import { useState } from "react";
+export const metadata: Metadata = {
+  title: "개인정보처리방침",
+  description: "패로킷(Parrokit) 개인정보처리방침 (2026년 12월 1일 시행)",
+  alternates: { canonical: "/privacy" },
+};
 
-const Article = ({ num, title, children }: { num: string; title: string; children: React.ReactNode }) => (
-  <section className="scroll-mt-24 border-b border-border/50 pb-12 mb-12 last:border-0 last:mb-0 last:pb-0">
-    <h2 className="text-2xl font-bold mb-6 flex items-center gap-4 text-foreground">
-      <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center text-base font-bold font-mono">
-        {num}
-      </span>
-      {title}
-    </h2>
-    <div className="pl-14 text-muted-foreground font-medium leading-relaxed space-y-6">
-      {children}
-    </div>
-  </section>
-);
+const versions = [
+  { href: "/privacy", label: "현행 · 2026.12.01", current: true },
+  { href: "/privacy/2026-03-21", label: "이전 판 · 2026.03.21" },
+];
+
+const ol = "list-decimal list-outside ml-5 space-y-2 text-foreground/80";
+const ul = "list-disc list-outside ml-5 space-y-2 text-foreground/80";
+const h3 = "text-base font-bold text-foreground pt-2";
 
 export default function PrivacyPage() {
-  const versions = [
-    { date: "2026.03.21", label: "현재 시행 중 (2026.03.21)" },
-  ];
-
-  const [currentVersion, setCurrentVersion] = useState(versions[0].date);
-
   return (
-    <div className="min-h-screen bg-background text-foreground py-16 px-6 sm:px-12">
-      <div className="max-w-4xl mx-auto">
-        <nav className="mb-12 flex justify-between items-center">
-          <Link href="/" className="text-brand-primary hover:underline font-bold flex items-center gap-2">
-            <span>←</span> 도움말 홈으로
-          </Link>
+    <LegalPage
+      title="개인정보처리방침"
+      intro="Parrokit(이하 “회사”)는 「개인정보 보호법」 및 관련 법령에 따라 이용자의 개인정보를 보호하고, 개인정보와 관련한 고충을 신속하게 처리할 수 있도록 다음과 같이 개인정보처리방침을 수립·공개합니다."
+      effective="2026년 12월 1일"
+      announced="2026년 11월 24일"
+      versions={versions}
+    >
+      <Article num="01" title="제1조 (개인정보의 처리 목적)">
+        <ol className={ol}>
+          <li><strong>회원가입 및 관리</strong>: 회원 식별, 본인 확인, 계정 관리</li>
+          <li><strong>서비스 제공</strong>: 학습 기능, 클립 보관, 자동 자막·예문·음성 생성, 커뮤니티 운영</li>
+          <li><strong>유료 서비스 관리</strong>: 구독 상태 확인, 패롯 지급·회수, 사용 한도 관리</li>
+          <li><strong>광고 제공</strong>: 보상형 광고 및 맞춤형 광고 제공</li>
+          <li><strong>민원 처리</strong>: 문의·불만 처리 및 공지사항 전달</li>
+          <li><strong>서비스 개선 및 안정성 확보</strong>: 오류 분석, 부정 이용 방지</li>
+        </ol>
+      </Article>
 
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-muted-foreground">버전 선택:</span>
-            <select
-              className="bg-muted border border-border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20"
-              value={currentVersion}
-              onChange={(e) => setCurrentVersion(e.target.value)}
-            >
-              {versions.map(v => (
-                <option key={v.date} value={v.date}>{v.label}</option>
-              ))}
-            </select>
-          </div>
-        </nav>
+      <Article num="02" title="제2조 (처리하는 개인정보 항목)">
+        <h3 className={h3}>1. 회원가입 시</h3>
+        <Table
+          head={["구분", "항목"]}
+          rows={[
+            ["이메일 가입", "이메일 주소, 비밀번호(암호화 저장)"],
+            ["소셜 로그인", "Google, Apple, Kakao, Naver 계정의 고유 식별자·이메일·프로필 정보 중 제공동의한 항목"],
+            ["공통", "닉네임, 프로필 사진(이용자가 등록한 경우)"],
+          ]}
+        />
+        <h3 className={h3}>2. 서비스 이용 과정에서 생성되는 정보</h3>
+        <ul className={ul}>
+          <li>학습 기록: 문장·단어 목록, 연습·듣기 횟수, 친밀도, 복습 진도, 학습 달력</li>
+          <li>이용자 콘텐츠: 클립 영상과 자막, 메모, 커뮤니티 게시글·댓글</li>
+          <li>재화 내역: 패롯·크래커 잔액과 지급·사용 장부</li>
+          <li>음성: 따라 말하기 시 기기의 음성 인식 기능으로 처리되며, 회사는 음성 녹음 파일을 서버에 저장하지 않습니다</li>
+        </ul>
+        <h3 className={h3}>3. 자동 수집 항목</h3>
+        <ul className={ul}>
+          <li>접속 로그, 기기 정보(OS·기기 모델), 앱 버전, 오류 기록</li>
+          <li><strong>광고 식별자</strong>(iOS IDFA / Android 광고 ID): 광고 제공과 부정 보상 방지를 위해 Google AdMob을 통해 수집됩니다</li>
+        </ul>
+        <h3 className={h3}>4. 결제 시</h3>
+        <p>
+          결제는 <strong>Apple App Store 또는 Google Play의 인앱결제</strong>로만 이루어집니다. 회사는 카드번호, 유효기간,
+          CVC, 계좌번호 등 금융정보를 <strong>수집하거나 보관하지 않습니다.</strong> 회사가 받아 보관하는 것은 다음과 같은
+          구독·구매 상태 정보입니다.
+        </p>
+        <ul className={ul}>
+          <li>구독 상품과 단계, 구독 시작·종료 시각, 갱신·해지·환불 여부</li>
+          <li>스토어가 발급한 거래 식별자</li>
+        </ul>
+      </Article>
 
-        <header className="mb-16 border-b border-border/50 pb-12">
-          <h1 className="text-4xl lg:text-5xl font-black mb-6 tracking-tight text-foreground">개인정보처리방침</h1>
-          <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl">
-            Parrokit(이하 “회사”)는 「개인정보 보호법」 및 관련 법령에 따라 이용자의 개인정보를 보호하고, 관련 고충을 원활하게 처리할 수 있도록 다음과 같이 개인정보처리방침을 수립·공개합니다.
-          </p>
-        </header>
+      <Article num="03" title="제3조 (개인정보의 보유 및 이용 기간)">
+        <Table
+          head={["항목", "보유 기간"]}
+          rows={[
+            ["계정 정보·학습 기록·이용자 콘텐츠", "회원 탈퇴 시 지체 없이 삭제"],
+            ["커뮤니티 게시글·댓글", "이용자가 삭제할 때까지(탈퇴 후에도 남을 수 있음)"],
+            ["결제·구독 기록", "「전자상거래법」에 따라 5년"],
+            ["접속 로그", "「통신비밀보호법」에 따라 3개월"],
+            ["자동 자막 생성을 위해 업로드된 음성 파일", "처리 완료 후 즉시 삭제(남은 파일은 매일 정리하며 최대 1일)"],
+          ]}
+        />
+        <p>법령에 따라 보존 의무가 있는 경우 해당 기간 동안 보관합니다.</p>
+      </Article>
 
-        <article className="max-w-none">
+      <Article num="04" title="제4조 (개인정보 처리의 위탁)">
+        <p>회사는 서비스 제공을 위해 다음과 같이 개인정보 처리를 위탁하고 있습니다.</p>
+        <Table
+          head={["수탁업체", "위탁 업무", "제공되는 정보"]}
+          rows={[
+            ["Google LLC (Firebase)", "회원 인증, 데이터베이스, 파일 저장, 푸시 알림, 앱 분석·오류 보고", "계정 식별자, 이메일, 학습 기록, 이용자 콘텐츠, 로그"],
+            ["Google LLC (AdMob)", "광고 제공 및 보상형 광고 검증", "광고 식별자, 기기 정보, 계정 식별자"],
+            ["Google LLC (Gemini)", "뜻·발음·예문 생성, 영상 생성", "이용자가 입력한 문장·단어 등 요청 내용"],
+            ["OpenAI, L.L.C.", "영상 음성 인식(Whisper) 및 자막 번역", "자막을 만들 음성 데이터와 인식된 텍스트"],
+            ["ElevenLabs, Inc.", "문장 음성 생성(TTS)", "음성으로 만들 문장 텍스트"],
+            ["Google LLC (Cloud Text-to-Speech)", "문장 음성 생성(TTS)", "음성으로 만들 문장 텍스트"],
+            ["Cloudflare, Inc. (R2)", "클립 영상·자막 파일 저장(구독 이용자)", "영상 파일, 자막 파일, 계정 식별자"],
+            ["RevenueCat, Inc.", "구독·결제 상태 관리", "계정 식별자, 구독 상태, 스토어 거래 식별자"],
+          ]}
+        />
+        <p>회사는 수탁업체가 관련 법령을 준수하도록 관리·감독합니다.</p>
+      </Article>
 
-          <Article num="01" title="제1조 (개인정보의 처리 목적)">
-            <p>회사는 다음의 목적을 위하여 개인정보를 처리하며, 다음 목적 이외의 용도로는 이용하지 않습니다.</p>
-            <ul className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li><strong>회원가입 및 관리:</strong> 회원 식별, 본인 확인, 계정 관리, 서비스 제공에 필요한 기본 기능 수행</li>
-              <li><strong>서비스 제공:</strong> 콘텐츠 처리, 이용자 요청 기능의 제공 및 운영</li>
-              <li><strong>결제 처리:</strong> 유료 서비스 이용에 따른 결제, 환불, 정산 및 거래 내역 관리</li>
-              <li><strong>민원 처리:</strong> 문의·불만 처리 및 고지사항 전달</li>
-              <li><strong>서비스 개선 및 안정성 확보:</strong> 서비스 오류 분석, 이용기록 기반 품질 개선</li>
+      <Article num="05" title="제5조 (개인정보의 국외 이전)">
+        <p>제4조의 수탁업체는 모두 해외에 소재하며, 서비스 제공을 위해 개인정보가 국외로 이전됩니다.</p>
+        <Table
+          head={["이전받는 자", "국가", "이전 일시·방법", "이전 목적"]}
+          rows={[
+            ["Google LLC", "미국 등", "서비스 이용 시 네트워크를 통한 전송", "인증·저장·분석·광고·AI 처리"],
+            ["OpenAI, L.L.C.", "미국", "자동 자막 요청 시 전송", "음성 인식·번역"],
+            ["ElevenLabs, Inc.", "미국", "음성 생성 요청 시 전송", "음성 합성"],
+            ["Cloudflare, Inc.", "미국 등", "파일 업로드 시 전송", "파일 저장"],
+            ["RevenueCat, Inc.", "미국", "결제·구독 발생 시 전송", "구독 상태 관리"],
+          ]}
+        />
+        <p>이용자는 국외 이전을 거부할 수 있으나, 거부 시 회원가입·AI 기능·결제 등 서비스의 전부 또는 일부를 이용할 수 없습니다.</p>
+      </Article>
+
+      <Article num="06" title="제6조 (개인정보의 제3자 제공)">
+        <ol className={ol}>
+          <li>회사는 이용자의 개인정보를 제3자에게 제공하지 않습니다.</li>
+          <li>다만 이용자가 사전에 동의한 경우 또는 법령에 근거한 요청이 있는 경우에는 그러하지 않습니다.</li>
+          <li>이용자가 커뮤니티에 공개한 문장·게시글·닉네임·프로필 사진은 다른 이용자에게 노출됩니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="07" title="제7조 (맞춤형 광고와 거부 방법)">
+        <ol className={ol}>
+          <li>회사는 Google AdMob을 통해 광고를 제공하며, 광고 식별자가 맞춤형 광고에 이용될 수 있습니다.</li>
+          <li>
+            이용자는 단말기 설정에서 언제든지 맞춤형 광고를 거부할 수 있습니다.
+            <ul className={`${ul} mt-2`}>
+              <li><strong>iOS</strong>: 설정 &gt; 개인정보 보호 및 보안 &gt; 추적 &gt; “앱이 추적 요청” 끄기</li>
+              <li><strong>Android</strong>: 설정 &gt; 개인정보 보호 &gt; 광고 &gt; 광고 ID 삭제</li>
             </ul>
-          </Article>
+          </li>
+          <li>국외 이전을 포함한 AdMob의 데이터 처리는 Google의 정책을 따릅니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="02" title="제2조 (처리하는 개인정보 항목)">
-            <p>회사는 서비스 제공을 위하여 다음의 개인정보를 처리합니다.</p>
-            <ol className="list-decimal list-outside ml-4 space-y-4 text-foreground/80">
-              <li className="space-y-1">
-                <strong>회원가입 시 수집 항목:</strong>
-                <p className="text-muted-foreground font-normal">이메일 주소, 비밀번호(암호화 저장)</p>
-              </li>
-              <li className="space-y-1">
-                <strong>결제 시 수집·연동되는 항목 (App Store 인앱 결제):</strong>
-                <p className="text-muted-foreground font-normal">회사는 유료 서비스 결제 시 Apple의 App Store 인앱 결제(In-App Purchase) 시스템을 통하여 처리합니다. 회사는 이용자의 민감한 결제 정보(신용카드 번호, 계좌 정보 등)를 직접 수집하거나 저장하지 않으며, Apple 측으로부터 전달받는 거래 식별 번호, 영수증 데이터, 결제 상태 등 서비스 제공에 필요한 최소한의 정보만을 연동하여 처리합니다.</p>
-              </li>
-              <li className="space-y-1">
-                <strong>자동 수집 항목(서비스 이용 시):</strong>
-                <p className="text-muted-foreground font-normal">접속 기록, 로그 데이터, 오류 기록</p>
-                <div className="mt-2 p-4 rounded-xl bg-brand-primary/5 border border-brand-primary/20 text-brand-primary flex items-start gap-3">
-                  <span className="text-xl">ℹ️</span>
-                  <span>단, <strong>영상 파일 및 영상 관련 메타데이터</strong>는 회사 서버에 저장되지 않습니다.</span>
-                </div>
-              </li>
-            </ol>
-          </Article>
+      <Article num="08" title="제8조 (이용자와 법정대리인의 권리·의무 및 행사 방법)">
+        <ol className={ol}>
+          <li>이용자는 언제든지 개인정보 열람·정정·삭제·처리정지를 요구할 수 있습니다.</li>
+          <li>닉네임·프로필 사진은 앱 내 프로필 편집에서, 계정 삭제는 “더보기 &gt; 회원탈퇴”에서 직접 할 수 있습니다.</li>
+          <li>그 밖의 요청은 아래 문의처로 접수하며, 회사는 법령에 따라 지체 없이 조치합니다.</li>
+          <li>만 14세 미만 아동의 경우 법정대리인이 권리를 행사할 수 있습니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="03" title="제3조 (개인정보의 처리 및 보유 기간)">
-            <ol className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li><strong>회원가입 정보:</strong> 회원 탈퇴 시 즉시 삭제</li>
-              <li><strong>결제 관련 정보:</strong> 「전자상거래법」에 따라 5년간 보관</li>
-              <li><strong>서비스 이용 로그:</strong> 분석 목적 달성 후 즉시 또는 일정 기간 후 삭제</li>
-              <li>회사는 법령에 따라 보존 의무가 있는 경우 해당 기간 동안 정보를 보관할 수 있습니다.</li>
-            </ol>
-          </Article>
+      <Article num="09" title="제9조 (개인정보의 파기)">
+        <ol className={ol}>
+          <li>회사는 보유기간 만료 또는 처리 목적 달성 시 지체 없이 개인정보를 파기합니다.</li>
+          <li>전자적 파일은 복구할 수 없는 방법으로 영구 삭제하며, 종이 문서는 분쇄 또는 소각합니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="04" title="제4조 (개인정보의 제3자 제공)">
-            <ol className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li>회사는 원칙적으로 이용자의 개인정보를 제3자에게 제공하지 않습니다.</li>
-              <li className="space-y-2">
-                다만 다음의 경우는 예외로 합니다.
-                <ul className="list-[lower-alpha] list-outside ml-6 space-y-1 text-muted-foreground font-normal">
-                  <li>이용자가 사전에 동의한 경우</li>
-                  <li>법령에 근거한 요청이 있는 경우</li>
-                  <li>결제 처리 및 환불, 구독 관리 등을 위해 불가피하게 앱 마켓 사업자(Apple Inc. 등)에 최소한의 정보가 제공되는 경우</li>
-                </ul>
-              </li>
-            </ol>
-          </Article>
+      <Article num="10" title="제10조 (개인정보의 안전성 확보 조치)">
+        <ol className={ol}>
+          <li>비밀번호의 단방향 암호화 저장(Firebase Authentication)</li>
+          <li>전송 구간 암호화(HTTPS/TLS)</li>
+          <li>서버 접근 권한 관리 및 보안 규칙을 통한 접근 통제</li>
+          <li>유료 재화·구독 상태는 서버에서만 변경되도록 제한</li>
+          <li>저장된 파일은 서명된 일회용 주소를 통해서만 접근 허용</li>
+          <li>접근 기록 보관 및 이상 행위 모니터링</li>
+        </ol>
+      </Article>
 
-          <Article num="05" title="제5조 (개인정보 처리의 위탁)">
-            <p>회사는 서비스 제공 및 원활한 유료 구독 서비스 결제 처리를 위하여 다음과 같이 개인정보 처리업무를 위탁하고 있습니다. 위탁 계약 체결 또는 시스템 연동 시, 관련 법령에 따른 보호 조치 및 안전성 확보를 위해 최선을 다하고 있습니다.</p>
-            <div className="overflow-x-auto rounded-xl border border-border mt-6">
-              <table className="w-full text-sm text-left border-collapse bg-background">
-                <thead className="bg-muted/50 border-b border-border">
-                  <tr>
-                    <th className="px-6 py-4 font-bold text-foreground">수탁업체</th>
-                    <th className="px-6 py-4 font-bold text-foreground">위탁업무 내용</th>
-                    <th className="px-6 py-4 font-bold text-foreground">제공/연동되는 정보</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  <tr>
-                    <td className="px-6 py-4 font-bold text-foreground/80">Apple Inc.</td>
-                    <td className="px-6 py-4">App Store 인앱 결제(In-App Purchase) 처리, 결제 승인 확인 및 구독 상태 연동 등</td>
-                    <td className="px-6 py-4 text-sm font-normal text-muted-foreground">거래 고유 식별자, 영수증(Receipt) 데이터, 구매 상세 내역<br /><span className="opacity-70 font-semibold text-[0.8em]">※ 민감한 신용카드/계좌 정보는 직접 제공되거나 저장되지 않습니다.</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </Article>
+      <Article num="11" title="제11조 (개인정보 보호책임자)">
+        <ul className={ul}>
+          <li>개인정보 보호책임자: Parrokit 운영자</li>
+          <li>
+            이메일:{" "}
+            <a className="text-brand-primary hover:underline" href="mailto:cnsqodla2056@gmail.com">
+              cnsqodla2056@gmail.com
+            </a>
+          </li>
+        </ul>
+        <p>이용자는 개인정보 침해에 관한 상담을 아래 기관에 문의할 수 있습니다.</p>
+        <ul className={ul}>
+          <li>개인정보분쟁조정위원회 (1833-6972, <a className="text-brand-primary hover:underline" href="https://www.kopico.go.kr">www.kopico.go.kr</a>)</li>
+          <li>개인정보침해신고센터 (118, <a className="text-brand-primary hover:underline" href="https://privacy.kisa.or.kr">privacy.kisa.or.kr</a>)</li>
+          <li>대검찰청 사이버수사과 (1301, <a className="text-brand-primary hover:underline" href="https://www.spo.go.kr">www.spo.go.kr</a>)</li>
+          <li>경찰청 사이버수사국 (182, <a className="text-brand-primary hover:underline" href="https://ecrm.police.go.kr">ecrm.police.go.kr</a>)</li>
+        </ul>
+      </Article>
 
-          <Article num="06" title="제6조 (정보주체의 권리·의무 및 행사 방법)">
-            <ol className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li className="space-y-2">
-                이용자는 회사에 대해 다음 각 호의 요청을 할 수 있습니다.
-                <ul className="list-[lower-alpha] list-outside ml-6 space-y-1 text-muted-foreground font-normal">
-                  <li>개인정보 열람</li>
-                  <li>개인정보 정정</li>
-                  <li>개인정보 삭제</li>
-                  <li>개인정보 처리 정지</li>
-                </ul>
-              </li>
-              <li>위 권리 행사는 서면, 이메일 등의 방법으로 신청할 수 있으며, 회사는 법령에 따라 지체 없이 조치합니다.</li>
-              <li>이용자가 비밀번호 등 자신의 정보 관리에 소홀하여 발생한 손해에 대하여 회사는 책임을 지지 않습니다.</li>
-            </ol>
-          </Article>
-
-          <Article num="07" title="제7조 (개인정보의 파기 절차 및 방법)">
-            <ol className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li>회사는 개인정보 보유기간 만료, 처리 목적 달성 등 개인정보가 불필요하게 되었을 때에는 지체 없이 해당 정보를 파기합니다.</li>
-              <li className="space-y-2">
-                파기 절차 및 방법은 다음과 같습니다.
-                <ul className="list-[lower-alpha] list-outside ml-6 space-y-1 text-muted-foreground font-normal">
-                  <li><strong>전자적 파일:</strong> 복구 및 재생이 불가능한 기술적 방법으로 영구 삭제</li>
-                  <li><strong>종이 문서(해당 시):</strong> 분쇄 또는 소각하여 파기</li>
-                </ul>
-              </li>
-            </ol>
-          </Article>
-
-          <Article num="08" title="제8조 (개인정보의 안전성 확보 조치)">
-            <p>회사는 개인정보의 안전성 확보를 위해 다음과 같은 조치를 적용합니다.</p>
-            <ol className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li>비밀번호의 단방향 암호화 저장</li>
-              <li>접근 권한 관리 및 접근통제 시스템 운영</li>
-              <li>로그 관리 및 이상 행위 모니터링</li>
-              <li>영상 파일 및 영상 메타데이터 비저장 정책 운영</li>
-            </ol>
-          </Article>
-
-          <Article num="09" title="제9조 (개인정보 보호책임자)">
-            <p>회사는 개인정보 처리에 관한 업무를 총괄하여 책임지고, 정보주체의 불만 처리 및 피해 구제를 위해 아래와 같이 개인정보 보호책임자를 지정하고 있습니다.</p>
-            <ul className="list-disc list-outside ml-4 space-y-2 mt-4 text-foreground/80">
-              <li><strong>개인정보 보호책임자:</strong> Parrokit 운영자</li>
-              <li><strong>연락처:</strong> cnsqodla2056@gmail.com</li>
-            </ul>
-          </Article>
-
-          <Article num="10" title="제10조 (영상 데이터 관련 고지)">
-            <ol className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li>회사는 영상 파일 및 영상의 세부 메타데이터를 <strong>서버에 저장하지 않으며</strong>, 자막 생성 등 서비스 제공을 위한 기술적 처리 과정에서만 일시적으로 이용합니다.</li>
-              <li>처리 완료된 영상 데이터는 <strong>즉시 삭제</strong>되며, 회사는 해당 데이터를 복구하거나 보관하지 않습니다.</li>
-              <li>이용자가 영상 파일을 삭제하거나 보관하지 않아 발생하는 문제에 대해 회사는 책임을 지지 않습니다.</li>
-            </ol>
-          </Article>
-
-          <Article num="11" title="제11조 (개인정보처리방침의 변경)">
-            <p>회사는 본 개인정보처리방침을 개정하는 경우 개정 내용 및 시행일자를 서비스 내 공지사항에 게시하여 이용자가 쉽게 확인할 수 있도록 합니다.</p>
-          </Article>
-
-          <footer className="pt-24 pb-12 text-center border-t border-border/50 mt-16">
-            <div className="inline-block p-10 bg-background border border-border shadow-sm rounded-3xl">
-              <p className="text-xs font-bold text-brand-primary mb-3 uppercase tracking-[0.2em]">Effective Date</p>
-              <p className="text-3xl font-black text-foreground">{currentVersion}</p>
-            </div>
-            <p className="mt-8 text-sm text-brand-secondary font-medium italic">© 2026 Parrokit team. All rights reserved.</p>
-          </footer>
-        </article>
-      </div>
-    </div>
+      <Article num="12" title="제12조 (개인정보처리방침의 변경)">
+        <p>
+          본 방침을 변경하는 경우 변경 내용과 시행일자를 서비스 내에 사전 공지합니다. 이용자에게 불리한 변경의 경우 30일 전에
+          공지합니다.
+        </p>
+      </Article>
+    </LegalPage>
   );
 }
-
-

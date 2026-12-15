@@ -1,134 +1,204 @@
-"use client";
+import type { Metadata } from "next";
+import { Article, LegalPage } from "@/components/legal";
 
-import Link from "next/link";
-import { useState } from "react";
+export const metadata: Metadata = {
+  title: "이용약관",
+  description: "패로킷(Parrokit) 서비스 이용약관 (2026년 12월 1일 시행)",
+  alternates: { canonical: "/terms" },
+};
 
-const Article = ({ num, title, children }: { num: string; title: string; children: React.ReactNode }) => (
-  <section className="scroll-mt-24 border-b border-border/50 pb-12 mb-12 last:border-0 last:mb-0 last:pb-0">
-    <h2 className="text-2xl font-bold mb-6 flex items-center gap-4 text-foreground">
-      <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-brand-primary/10 text-brand-primary flex items-center justify-center text-base font-bold font-mono">
-        {num}
-      </span>
-      {title}
-    </h2>
-    <div className="pl-14 text-muted-foreground font-medium leading-relaxed space-y-6">
-      {children}
-    </div>
-  </section>
-);
+const versions = [
+  { href: "/terms", label: "현행 · 2026.12.01", current: true },
+  { href: "/terms/2026-03-21", label: "이전 판 · 2026.03.21" },
+];
+
+const ol = "list-decimal list-outside ml-5 space-y-2 text-foreground/80";
+const ul = "list-disc list-outside ml-5 space-y-2 text-foreground/80";
 
 export default function TermsPage() {
-  const versions = [
-    { date: "2026.03.21", label: "현재 시행 중 (2026.03.21)" },
-  ];
-  
-  const [currentVersion, setCurrentVersion] = useState(versions[0].date);
-
   return (
-    <div className="min-h-screen bg-background text-foreground py-16 px-6 sm:px-12">
-      <div className="max-w-4xl mx-auto">
-        <nav className="mb-12 flex justify-between items-center">
-          <Link href="/" className="text-brand-primary hover:underline font-bold flex items-center gap-2">
-            <span>←</span> 도움말 홈으로
-          </Link>
-          
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-muted-foreground">버전 선택:</span>
-            <select 
-              className="bg-muted border border-border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-primary/20"
-              value={currentVersion}
-              onChange={(e) => setCurrentVersion(e.target.value)}
-            >
-              {versions.map(v => (
-                <option key={v.date} value={v.date}>{v.label}</option>
-              ))}
-            </select>
-          </div>
-        </nav>
-        
-        <header className="mb-16 border-b border-border/50 pb-12">
-          <h1 className="text-4xl lg:text-5xl font-black mb-6 tracking-tight text-foreground">이용약관</h1>
-          <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl">
-            환영합니다! 여러분의 효율적인 어학 학습과 영상 시청을 돕는 Parrokit의 원활한 서비스 제공을 위해 필수적인 약관을 안내해 드립니다.
-          </p>
-        </header>
+    <LegalPage
+      title="이용약관"
+      intro="패로킷(Parrokit) 앱과 관련 서비스를 이용할 때 회사와 이용자의 권리·의무를 정한 약관입니다."
+      effective="2026년 12월 1일"
+      announced="2026년 11월 24일"
+      versions={versions}
+    >
+      <Article num="01" title="제1조 (목적)">
+        <p>
+          이 약관은 Parrokit(이하 “회사”)이 제공하는 모바일 애플리케이션 Parrokit 및 관련 서비스(이하 “서비스”)의
+          이용과 관련하여 회사와 이용자의 권리·의무 및 책임사항을 정함을 목적으로 합니다.
+        </p>
+      </Article>
 
-        <article className="max-w-none">
-          
-          <Article num="01" title="제1조 (목적)">
-            <p>본 약관은 Parrokit(이하 “회사”)가 제공하는 미디어 분석 및 어학 쉐도잉(Shadowing) 서비스의 이용 조건 및 절차, 회사와 회원 간의 권리, 의무, 책임사항 및 기타 필요한 사항을 규정함을 목적으로 합니다.</p>
-          </Article>
+      <Article num="02" title="제2조 (용어의 정의)">
+        <ol className={ol}>
+          <li><strong>이용자</strong>: 이 약관에 따라 서비스를 이용하는 회원을 말합니다.</li>
+          <li><strong>계정</strong>: 이용자 식별을 위해 회사가 부여한 로그인 수단을 말합니다.</li>
+          <li><strong>패롯</strong>: 자동 자막 생성, 예문·뜻 생성 등 유료 기능에 사용되는 서비스 내 재화입니다. 유료 구매, 구독 제공, 광고 시청으로 얻을 수 있습니다.</li>
+          <li><strong>크래커</strong>: 학습 활동(따라 말하기, 단어 복습 등)으로 얻는 서비스 내 재화이며, 커뮤니티 질문 보상 등에 사용됩니다.</li>
+          <li><strong>구독</strong>: 일정 기간 동안 광고 제거, 매월 패롯 지급, 일일 사용 한도 확대, 서버 저장 공간 등을 제공받는 유료 상품입니다.</li>
+          <li><strong>클립</strong>: 이용자가 선택한 영상과 그에 붙인 자막 구간을 말합니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="02" title="제2조 (용어의 정의)">
-            <p>이 약관에서 사용하는 주요 용어의 정의는 다음과 같습니다.</p>
-            <ul className="list-disc list-outside ml-4 space-y-3 text-foreground/80">
-              <li><strong>서비스:</strong> 회원이 업로드한 영상에서 단순 번역을 넘어 "발음" 텍스트까지 포함된 자막을 자동 생성해 주고, 자막별 단위 반복 시청, 쇼츠(Shorts) 모드 등을 통해 쉐도잉 어학 학습을 돕는 당사의 모바일 앱 및 제반 서비스를 의미합니다.</li>
-              <li><strong>회원:</strong> 본 약관에 동의하고 회사와 서비스 이용계약을 체결하여 회사가 제공하는 서비스를 이용하는 고객을 뜻합니다.</li>
-              <li><strong>코인(재화):</strong> 영상의 지능형 자막 생성(번역 및 발음 처리) 서비스를 이용하기 위해 앱 내에서 결제 및 차감되는 가상의 화폐를 의미합니다.</li>
+      <Article num="03" title="제3조 (약관의 효력 및 변경)">
+        <ol className={ol}>
+          <li>이 약관은 서비스 화면에 게시함으로써 효력이 발생합니다.</li>
+          <li>회사는 관련 법령을 위반하지 않는 범위에서 약관을 변경할 수 있으며, 변경 시 적용일자와 변경사유를 명시하여 적용일 7일 전(이용자에게 불리한 변경은 30일 전)부터 서비스 내에 공지합니다.</li>
+          <li>이용자가 변경된 약관에 동의하지 않는 경우 이용계약을 해지할 수 있습니다. 변경 약관의 적용일 이후에도 서비스를 계속 이용하는 경우 변경에 동의한 것으로 봅니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="04" title="제4조 (이용계약의 체결)">
+        <ol className={ol}>
+          <li>이용계약은 이용자가 이 약관에 동의하고 회원가입을 신청한 후 회사가 이를 승낙함으로써 성립합니다.</li>
+          <li>회원가입은 이메일·비밀번호 또는 Google, Apple, Kakao, Naver 계정 연동으로 할 수 있습니다.</li>
+          <li>
+            회사는 다음의 경우 승낙을 거부하거나 사후에 이용계약을 해지할 수 있습니다.
+            <ul className={`${ul} mt-2`}>
+              <li>타인의 명의를 도용한 경우</li>
+              <li>허위 정보를 기재한 경우</li>
+              <li>이전에 이 약관 위반으로 이용이 제한된 이력이 있는 경우</li>
             </ul>
-          </Article>
+          </li>
+        </ol>
+      </Article>
 
-          <Article num="03" title="제3조 (서비스의 내용 및 제공)">
-            <p>회사는 회원에게 아래와 같은 핵심 서비스를 제공합니다.</p>
-            <ol className="list-decimal list-outside ml-4 space-y-4 text-foreground/80">
-              <li className="space-y-1">
-                <strong className="text-brand-primary">스마트 자막 생성 및 쉐도잉 지원</strong>
-                <p className="text-muted-foreground">사용자가 업로드한 영상에 대해 원문, 번역문뿐 아니라 사용자의 실질적인 발성 연습(쉐도잉)을 돕는 <span className="underline font-bold text-foreground">발음 기호/텍스트를 자동으로 생성·동기화</span>하여 제공합니다.</p>
-              </li>
-              <li className="space-y-1">
-                <strong>자막별 반복 학습 (라이브러리)</strong>
-                <p className="text-muted-foreground">생성된 영상 데이터를 '라이브러리' 메뉴에 저장하고, 특정 자막 구간(문장 단위 등)만을 무한 반복하여 청취 및 따라 말하기 연습을 할 수 있는 플레이어를 제공합니다.</p>
-              </li>
-              <li className="space-y-1">
-                <strong>쇼츠(Shorts) 시청 모드</strong>
-                <p className="text-muted-foreground">사용자가 업로드한 긴 동영상이나 짧은 클립을 세로형 숏폼(Shorts) 인터페이스 환경에서 빠르고 끊김 없이 스와이프하며 즐길 수 있는 부가 기능을 지원합니다.</p>
-              </li>
-            </ol>
-          </Article>
+      <Article num="05" title="제5조 (미성년자의 결제)">
+        <ol className={ol}>
+          <li>만 19세 미만 이용자가 유료 서비스를 결제하는 경우 법정대리인의 동의를 받아야 합니다.</li>
+          <li>법정대리인의 동의 없이 이루어진 미성년자의 결제는 본인 또는 법정대리인이 취소할 수 있습니다. 다만 법정대리인의 동의가 있었거나, 미성년자가 성년자로 믿게 한 경우에는 그러하지 아니합니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="04" title="제4조 (유료 결제 및 코인 정책)">
-            <p>자막의 지능형 분석 및 생성은 막대한 컴퓨팅 처리 비용이 발생하므로 사용자에게는 ‘코인’ 차감 방식의 유료 정책이 적용됩니다.</p>
-            <ol className="list-decimal list-outside ml-4 space-y-2 text-foreground/80">
-              <li>회원은 App Store가 제공하는 인앱 결제(In-App Purchase) 방식을 통해 코인을 충전할 수 있습니다.</li>
-              <li>동영상 길이나 난이도에 따라 자막 변환 시 차감되는 코인의 양이 달라질 수 있으며, 차감 전 앱 내 화면을 통해 명시적으로 동의를 얻습니다.</li>
-              <li>코인 구매 후 아직 사용하지 않은 잔여 코인에 대한 청약철회 및 환불은 Apple App Store의 결제 정책과 관련 전자상거래법에 의거하여 처리됩니다.</li>
-            </ol>
-          </Article>
+      <Article num="06" title="제6조 (유료 서비스와 결제)">
+        <ol className={ol}>
+          <li>서비스의 유료 상품은 <strong>구독</strong>과 <strong>패롯 충전</strong>으로 구분됩니다.</li>
+          <li>모든 결제는 <strong>Apple App Store 또는 Google Play의 인앱결제</strong>를 통해 이루어지며, 회사는 결제 중개를 위해 RevenueCat을 이용합니다. 회사는 이용자의 카드번호·계좌번호 등 금융정보를 보관하지 않습니다.</li>
+          <li>구독은 이용자가 해지하지 않는 한 각 스토어의 정책에 따라 자동으로 갱신되며, 갱신 요금은 갱신일에 스토어 계정으로 청구됩니다.</li>
+          <li>구독 해지는 각 스토어의 구독 관리 화면에서 할 수 있습니다. 해지하더라도 이미 결제된 기간이 끝날 때까지는 혜택이 유지됩니다.</li>
+          <li>상품의 가격과 제공 내용은 서비스 내 구독 화면에 표시된 바에 따릅니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="05" title="제5조 (사용자 콘텐츠 및 저작권 의무)">
-            <div className="p-6 bg-amber-50 dark:bg-amber-950/20 rounded-2xl border border-amber-200 dark:border-amber-900/50 space-y-4">
-              <h3 className="text-lg font-black text-amber-700 dark:text-amber-500">주의: 영상 업로드 약관</h3>
-              <p className="text-sm font-medium">사용자가 자막 생성을 위해 앱 플랫폼에 업로드하는 모든 영상물(이하 “사용자 콘텐츠”)에 대한 저작권 기반 책임은 회원 본인에게 있습니다.</p>
-              <ul className="list-disc list-outside ml-4 mt-2 space-y-2 text-sm text-amber-900/70 dark:text-amber-200/60 font-medium">
-                <li>타인의 저작권, 초상권, 상표권 등 지적재산권을 침해하는 내용의 영상 업로드는 금지됩니다.</li>
-                <li>음란물, 폭력물, 불법 정보 등을 업로드하여 자동 변환을 시도할 경우 계정이 즉시 제한될 수 있습니다.</li>
-                <li>회사는 자막 생성 처리를 위해서만 사용자 콘텐츠를 임시적으로 처리하며, 처리 완료 후 회사 서버에 영상 원본을 영구 보관하지 않습니다.</li>
-              </ul>
-            </div>
-          </Article>
+      <Article num="07" title="제7조 (청약철회 및 환불)">
+        <ol className={ol}>
+          <li>환불은 <strong>결제가 이루어진 스토어(Apple App Store 또는 Google Play)의 환불 정책</strong>에 따릅니다. 회사는 스토어를 통하지 않고 직접 환불을 처리할 수 없습니다.</li>
+          <li>
+            이용자는 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 청약철회를 할 수 있습니다. 다만 다음의 경우 청약철회가 제한될 수 있습니다.
+            <ul className={`${ul} mt-2`}>
+              <li>패롯을 이미 사용한 경우(사용한 부분에 한함)</li>
+              <li>구독 기간 중 제공된 혜택을 이미 사용한 경우</li>
+            </ul>
+          </li>
+          <li>패롯 충전분이 환불된 경우, 회사는 해당 패롯을 회수합니다. 이미 사용하여 회수할 잔액이 부족한 경우 회수 가능한 범위에서 차감합니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="06" title="제6조 (서비스의 중단 및 책임제한)">
-            <ol className="list-decimal list-outside ml-4 space-y-3 text-foreground/80">
-              <li>회사는 컴퓨터 등 정보통신설비의 보수점검, 교체 및 고장, 통신두절 또는 AI 모델 서버의 과부하 등 운영상 불가피한 사유가 발생한 경우 서비스 제공을 일시적으로 중단할 수 있습니다.</li>
-              <li>회사는 무료로 제공되는 서비스의 일부 또는 전부 기능을 회사의 정책 및 운영 필요상 수정, 중단, 변경할 수 있으며 이에 대해 법령에 특별한 규정이 없는 한 회원에게 별도의 보상을 하지 않습니다.</li>
-              <li>회원이 업로드한 영상 원본 또는 변환된 자막을 회원의 디바이스 내에서 스스로 삭제 및 분실한 경우, 회사는 이를 복구해 줄 의무가 없습니다.</li>
-            </ol>
-          </Article>
+      <Article num="08" title="제8조 (패롯과 크래커)">
+        <ol className={ol}>
+          <li>패롯과 크래커는 서비스 내에서만 사용할 수 있으며, 현금으로 환급되지 않습니다.</li>
+          <li>패롯과 크래커는 서비스 내 환전 기능을 통해 회사가 정한 비율로 교환할 수 있습니다.</li>
+          <li>구독으로 지급된 패롯은 해당 구독 기간이 끝나면 소멸할 수 있습니다. 소멸 여부와 시점은 서비스 내에 안내합니다.</li>
+          <li>학습 보상으로 지급되는 크래커에는 일·주·월 단위 상한이 있으며, 상한과 지급 방식은 회사가 서비스 내에 안내한 바에 따릅니다.</li>
+          <li>이용자가 계정을 삭제하거나 이용계약이 해지되면 보유한 패롯과 크래커는 소멸하며 복구되지 않습니다.</li>
+        </ol>
+      </Article>
 
-          <Article num="07" title="제7조 (계약해지 및 이용제한)">
-            <p>회원은 언제든지 설정 메뉴 또는 고객센터를 통하여 이용계약 해지(회원탈퇴)를 신청할 수 있으며, 회사는 법령 등이 정하는 바에 따라 이를 즉시 처리하여야 합니다. 단, 회원이 본 약관의 의무(제5조 등)를 위반하는 경우 회사는 사전 통보 후 서비스 이용을 제한하거나 계약을 해지할 수 있습니다.</p>
-          </Article>
+      <Article num="09" title="제9조 (광고)">
+        <ol className={ol}>
+          <li>회사는 서비스 내에 광고를 게재할 수 있으며, 이용자는 서비스 이용 시 광고가 노출되는 것에 동의합니다.</li>
+          <li>이용자는 보상형 광고를 시청하고 패롯을 받을 수 있습니다. 광고 시청이 정상적으로 확인되지 않은 경우 보상이 지급되지 않을 수 있습니다.</li>
+          <li>구독 또는 광고 제거 상품을 구매한 이용자에게는 해당 범위의 광고가 노출되지 않습니다.</li>
+        </ol>
+      </Article>
 
-          <footer className="pt-24 pb-12 text-center border-t border-border/50 mt-16">
-            <div className="inline-block p-10 bg-background border border-border shadow-sm rounded-3xl">
-              <p className="text-xs font-bold text-brand-primary mb-3 uppercase tracking-[0.2em]">Effective Date</p>
-              <p className="text-3xl font-black text-foreground">{currentVersion}</p>
-            </div>
-            <p className="mt-8 text-sm text-brand-secondary font-medium italic">© 2026 Parrokit team. All rights reserved.</p>
-          </footer>
-        </article>
-      </div>
-    </div>
+      <Article num="10" title="제10조 (AI 기능)">
+        <ol className={ol}>
+          <li>회사는 자동 자막 생성, 뜻·발음·예문 생성, 음성 생성 등에 제3자의 인공지능 서비스를 이용합니다.</li>
+          <li>AI가 생성한 결과물은 부정확하거나 불완전할 수 있으며, 회사는 그 정확성을 보증하지 않습니다. 이용자는 결과물을 확인하고 수정할 수 있습니다.</li>
+          <li>AI 기능은 패롯을 소모하거나 일일 사용 한도가 적용될 수 있습니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="11" title="제11조 (이용자의 콘텐츠)">
+        <ol className={ol}>
+          <li>이용자가 서비스에 등록한 문장, 단어, 클립, 게시글 등(이하 “이용자 콘텐츠”)의 저작권은 이용자에게 있습니다.</li>
+          <li>이용자는 서비스 운영에 필요한 범위에서 회사가 이용자 콘텐츠를 저장·복제·전송할 수 있도록 허락합니다. 커뮤니티에 공개한 콘텐츠에 한하여 다른 이용자가 열람·저장할 수 있습니다.</li>
+          <li>이용자는 자신이 적법한 권리를 가지지 않은 영상·이미지·텍스트를 서비스에 등록해서는 안 되며, 이로 인해 발생하는 책임은 이용자가 부담합니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="12" title="제12조 (금지행위)">
+        <p>이용자는 다음 행위를 해서는 안 됩니다.</p>
+        <ol className={ol}>
+          <li>타인의 계정을 도용하거나 부정하게 이용하는 행위</li>
+          <li>서비스의 취약점을 이용하거나 비정상적인 방법으로 패롯·크래커를 취득하는 행위</li>
+          <li>자동화된 수단으로 서비스를 호출하거나 과도한 부하를 유발하는 행위</li>
+          <li>타인의 권리를 침해하거나 명예를 훼손하는 콘텐츠를 게시하는 행위</li>
+          <li>음란물, 폭력적·차별적 표현, 광고성 게시물을 등록하는 행위</li>
+          <li>법령 또는 공서양속에 반하는 행위</li>
+        </ol>
+      </Article>
+
+      <Article num="13" title="제13조 (이용 제한)">
+        <ol className={ol}>
+          <li>회사는 이용자가 제12조를 위반한 경우 사전 통지 후 콘텐츠 삭제, 기능 제한, 이용 정지, 계정 해지 등의 조치를 할 수 있습니다. 다만 긴급한 경우 조치 후 통지할 수 있습니다.</li>
+          <li>부정한 방법으로 취득한 패롯·크래커는 회수될 수 있습니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="14" title="제14조 (서비스의 변경·중단)">
+        <ol className={ol}>
+          <li>회사는 서비스의 내용을 변경하거나 일부를 중단할 수 있으며, 중요한 변경은 사전에 공지합니다.</li>
+          <li>설비 점검, 장애, 천재지변 등 불가피한 사유가 있는 경우 서비스 제공이 일시 중단될 수 있습니다.</li>
+          <li>서비스를 전부 종료하는 경우 회사는 종료일 30일 전까지 공지하고, 미사용 유료 재화에 대한 처리 방안을 함께 안내합니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="15" title="제15조 (데이터의 보관과 백업)">
+        <ol className={ol}>
+          <li>이용자의 학습 기록과 클립은 이용자의 기기 및 회사의 서버에 저장됩니다. 서버 저장 용량은 구독 단계에 따라 다를 수 있습니다.</li>
+          <li>이용자는 서비스가 제공하는 백업·불러오기 기능을 이용해 자신의 데이터를 내보낼 수 있습니다.</li>
+          <li>회사는 데이터 보존을 위해 합리적인 노력을 기울이나, 이용자의 기기 분실·초기화 또는 이용자의 조작으로 인한 데이터 손실에 대해서는 책임지지 않습니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="16" title="제16조 (회원 탈퇴)">
+        <ol className={ol}>
+          <li>이용자는 언제든지 서비스 내 기능을 통해 탈퇴할 수 있습니다.</li>
+          <li>탈퇴 시 이용자의 개인정보는 개인정보처리방침에 따라 처리되며, 보유한 패롯·크래커와 학습 기록은 소멸합니다.</li>
+          <li>커뮤니티에 게시한 글과 댓글은 탈퇴 후에도 삭제되지 않을 수 있으며, 삭제를 원하는 경우 탈퇴 전에 직접 삭제해야 합니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="17" title="제17조 (책임의 제한)">
+        <ol className={ol}>
+          <li>회사는 천재지변, 통신사업자의 장애, 스토어·제3자 서비스의 장애 등 회사의 귀책사유가 아닌 사유로 발생한 손해에 대해 책임지지 않습니다.</li>
+          <li>회사는 이용자가 서비스를 통해 기대하는 학습 효과를 보증하지 않습니다.</li>
+          <li>회사는 이용자 간 또는 이용자와 제3자 간에 발생한 분쟁에 관여하지 않으며 그로 인한 손해를 배상할 책임이 없습니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="18" title="제18조 (분쟁의 해결)">
+        <ol className={ol}>
+          <li>회사와 이용자 간에 발생한 분쟁은 상호 협의하여 해결하는 것을 원칙으로 합니다.</li>
+          <li>이 약관은 대한민국 법령에 따라 규율되며, 분쟁에 관한 소송은 민사소송법에 따른 관할법원에 제기합니다.</li>
+        </ol>
+      </Article>
+
+      <Article num="19" title="문의">
+        <ul className={ul}>
+          <li>운영자: Parrokit 운영자</li>
+          <li>
+            이메일:{" "}
+            <a className="text-brand-primary hover:underline" href="mailto:cnsqodla2056@gmail.com">
+              cnsqodla2056@gmail.com
+            </a>
+          </li>
+        </ul>
+      </Article>
+    </LegalPage>
   );
 }
-

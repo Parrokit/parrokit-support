@@ -1,37 +1,77 @@
 import Link from "next/link";
 import Image from "next/image";
+import { CONTACT_EMAIL } from "./site";
+
+const columns = [
+  {
+    title: "서비스",
+    links: [
+      { href: "/#features", label: "기능 소개" },
+      { href: "/try", label: "체험해 보기" },
+      { href: "/community", label: "커뮤니티" },
+    ],
+  },
+  {
+    title: "고객지원",
+    links: [
+      { href: "/help", label: "도움말" },
+      { href: "/support", label: "자주 묻는 질문" },
+    ],
+  },
+];
+
+const linkClass = "text-text-2 transition-colors hover:text-foreground";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-background pt-20 pb-12 mt-auto relative overflow-hidden">
-      {/* Background ambient glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[40rem] h-[20rem] bg-brand-primary/5 rounded-[100%] blur-[80px] -z-10 pointer-events-none" />
-
-      <div className="page-container flex flex-col items-center text-center">
-        <Link href="/" className="flex items-center gap-3 text-2xl font-black mb-10 group opacity-80 hover:opacity-100 transition-opacity">
-          <Image 
-            src="/pa_logo.png" 
-            alt="Parrokit Logo" 
-            width={32} 
-            height={32} 
-            className="rounded-[0.6rem] object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
-          />
-          <span className="group-hover:text-brand-primary transition-colors duration-300">Parrokit</span>
-          <span className="text-brand-primary font-bold hidden sm:inline-block">Support</span>
-        </Link>
-        
-        <div className="flex flex-wrap justify-center gap-x-12 gap-y-4 text-sm font-bold text-muted-foreground mb-12">
-          <Link href="/support" className="hover:text-brand-primary transition-colors">고객지원</Link>
-          <Link href="/terms" className="hover:text-brand-primary transition-colors">이용약관</Link>
-          <Link href="/privacy" className="hover:text-brand-primary transition-colors">개인정보처리방침</Link>
-          <a href="mailto:cnsqodla2056@gmail.com" className="hover:text-brand-primary transition-colors">이메일 문의</a>
+    <footer className="mt-auto border-t border-border bg-surface print:hidden">
+      <div className="page-container grid grid-cols-2 gap-x-8 gap-y-12 pt-16 pb-14 sm:gap-x-12 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="col-span-2 space-y-4 lg:col-span-1">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <Image src="/pa_logo.png" alt="" width={36} height={36} className="rounded-[10px]" />
+            <span className="text-lg font-bold">패로킷</span>
+          </Link>
+          <p className="max-w-xs text-sm leading-relaxed text-text-2">좋아하는 영상으로 하는 외국어 공부</p>
         </div>
-        
-        <p className="text-sm text-muted-foreground font-medium opacity-50">
-          © 2026 Parrokit team. All rights reserved.
-        </p>
+
+        {columns.map((c) => (
+          <div key={c.title} className="min-w-0">
+            <p className="mb-4 text-xs font-semibold tracking-wide text-text-3">{c.title}</p>
+            <ul className="space-y-3 text-sm">
+              {c.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              {c.title === "고객지원" && (
+                <li>
+                  <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+                    {/* 좁은 폭에서는 @ 앞에서만 줄을 바꾼다 */}
+                    {CONTACT_EMAIL.split("@")[0]}
+                    <wbr />@{CONTACT_EMAIL.split("@")[1]}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div className="border-t border-border">
+        <div className="page-container flex flex-col gap-3 py-6 text-xs text-text-3 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Parrokit. 운영자: Parrokit 운영자</p>
+          <nav aria-label="정책" className="flex gap-5">
+            <Link href="/terms" className="transition-colors hover:text-foreground">
+              이용약관
+            </Link>
+            <Link href="/privacy" className="font-semibold text-text-2 transition-colors hover:text-foreground">
+              개인정보처리방침
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );
 }
-

@@ -1,160 +1,341 @@
-"use client";
-
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Fragment } from "react";
+import PhoneSimulator from "@/components/PhoneSimulator";
+import StoreButtons from "@/components/StoreButtons";
+import DownloadQR from "@/components/DownloadQR";
+import TierScroller from "@/components/TierScroller";
+import Reveal from "@/components/Reveal";
+import { COMMUNITY_TABS, TabIcon } from "@/components/communityTabs";
+import JsonLd from "@/components/JsonLd";
+import { APP_STORE_URL, PLAY_STORE_URL, SITE_URL } from "@/components/site";
 
-export default function Home() {
-  const router = useRouter();
-  const [query, setQuery] = useState("");
+// 검색 결과용: 사이트 이름(WebSite)과 앱 정보(MobileApplication). 앱은 무료, 구독은 앱 안에서.
+const LD = [
+  { "@context": "https://schema.org", "@type": "WebSite", name: "패로킷", alternateName: "Parrokit", url: `${SITE_URL}/`, inLanguage: "ko" },
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    name: "패로킷",
+    alternateName: "Parrokit",
+    description: "영상에 AI 자막을 붙이고, 문장은 따라 말하며, 단어는 게임과 복습으로 익히는 외국어 학습 앱.",
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "iOS, Android",
+    inLanguage: "ko",
+    url: `${SITE_URL}/`,
+    image: `${SITE_URL}/icon.png`,
+    sameAs: [APP_STORE_URL, PLAY_STORE_URL],
+    offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+  },
+];
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (query.trim()) {
-      router.push(`/support?q=${encodeURIComponent(query)}`);
-    }
-  };
+const steps = [
+  { n: "01", title: "영상 올리기", body: "내가 가진 영상 클립을 고르면 끝이에요.", icon: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9.5 4.5 2.5-4.5 2.5z" /></> },
+  { n: "02", title: "AI 자막", body: "소리를 듣고 원문·번역·발음 자막을 붙여요.", icon: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 11h4M13 11h4M7 15h7" /></> },
+  { n: "03", title: "따라 말하기", body: "한 문장씩 듣고 말하면 얼마나 비슷한지 점수로 보여 줘요.", icon: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></> },
+  { n: "04", title: "단어 게임", body: "모은 단어를 7가지 게임으로 익혀요.", icon: <><path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.3 2l-1-1.2h-5.4l-1 1.2A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4Z" /><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01" /></> },
+  { n: "05", title: "복습", body: "잊을 때쯤 다시 꺼내 보여 줘요.", icon: <><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5" /><path d="M20 4v4.5h-4.5" /><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5" /><path d="M4 20v-4.5h4.5" /></> },
+];
 
-  const cards = [
-    {
-      title: "고객지원",
-      subtitle: "Support Center",
-      description: "자주 묻는 질문과 1:1 문의를 통해 궁금하신 점을 빠르게 해결해 드립니다.",
-      href: "/support",
-      icon: (
-        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-        </svg>
-      )
-    },
-    {
-      title: "이용약관",
-      subtitle: "Terms of Service",
-      description: "Parrokit 서비스 이용 시 사용자분들이 확인하셔야 할 필수적인 서비스 정책입니다.",
-      href: "/terms",
-      icon: (
-        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      )
-    },
-    {
-      title: "개인정보처리방침",
-      subtitle: "Privacy Policy",
-      description: "이용자의 소중한 개인정보와 서비스 사용 데이터를 안전하게 보호하는 방법입니다.",
-      href: "/privacy",
-      icon: (
-        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      )
-    }
+const features = [
+  {
+    id: "subtitles",
+    eyebrow: "AI 자동 자막",
+    title: "처음 보는 언어도\n읽을 수 있게",
+    points: ["영상 소리를 듣고 자막을 만들어요", "번역과 함께 읽는 법(발음)도 적어 줘요", "쇼츠처럼 넘기며 문장마다 반복해요"],
+    screen: "/screens/shorts.webp",
+    tone: "dark",
+  },
+  {
+    id: "shadowing",
+    eyebrow: "따라 말하기",
+    title: "듣고, 따라 말하고,\n점수로 확인",
+    points: ["앵무새가 문장을 읽어 줘요", "마이크로 따라 말하면 비슷한 정도를 점수로", "듣고 말할수록 문장 단계가 올라가요"],
+    screen: "/screens/home.webp",
+    tone: "sky",
+  },
+  {
+    id: "sentences",
+    eyebrow: "문장 모으기",
+    title: "영상 속 문장이\n나만의 교재로",
+    points: ["뜻·발음·원문을 자동으로 채워요", "오늘 다시 볼 문장을 복습 카드로 띄워요", "다른 사람이 공유한 문장도 둘러봐요"],
+    screen: "/screens/sentences.webp",
+    tone: "indigo",
+  },
+  {
+    id: "words",
+    eyebrow: "내 단어 · 단어 게임",
+    title: "외우는 대신\n게임으로",
+    points: [
+      "예문 빈칸 채우기 · 뜻 고르기 · 듣고 고르기",
+      "OX 퀴즈 · 카드 짝 맞추기 · 뜻 그대로 쓰기 · 스펠링 쓰기",
+      "단어 시험지(PDF)로 뽑아 볼 수도 있어요",
+    ],
+    screen: "/screens/games.webp",
+    tone: "mint",
+  },
+] as const;
+
+// 기능 칸 오른쪽 그림판 색. 폰은 아래가 판 밖으로 잘리게 둔다.
+const TONES = {
+  dark: { panel: "bg-gradient-to-br from-[#0b1b33] to-[#173f73]", glow: "bg-[#4fbbf5]/25" },
+  sky: { panel: "bg-gradient-to-br from-[#e6f3ff] to-[#cfe8ff] dark:from-[#0f2a47] dark:to-[#0b1b33]", glow: "bg-white/60 dark:bg-[#4fbbf5]/15" },
+  indigo: { panel: "bg-gradient-to-br from-[#eef0ff] to-[#dfe4ff] dark:from-[#1a1f45] dark:to-[#11142e]", glow: "bg-white/60 dark:bg-[#7c8cff]/15" },
+  mint: { panel: "bg-gradient-to-br from-[#e7f9f1] to-[#cff1e3] dark:from-[#0f3328] dark:to-[#0a221b]", glow: "bg-white/60 dark:bg-[#34d399]/15" },
+} as const;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// 숫자는 앱 코드 기준(.claude/app-facts.md 구독 단계 표). 가격은 스토어마다 달라 적지 않는다.
+type Tier = { name: string; level: number; parrot: number; backup?: string; fill: number; example: number; pick?: boolean };
+
+const tiers: Tier[] = [
+  { name: "무료", level: 0, parrot: 0, fill: 3, example: 10 },
+  { name: "라이트", level: 1, parrot: 100, backup: "10GB", fill: 15, example: 30 },
+  { name: "플러스", level: 2, parrot: 250, backup: "20GB", fill: 30, example: 80 },
+  { name: "프로", level: 3, parrot: 400, backup: "30GB", fill: 60, example: 200, pick: true },
+  { name: "맥스", level: 4, parrot: 700, backup: "80GB", fill: 120, example: 500 },
+];
+
+function Check({ on }: { on: boolean }) {
+  return on ? (
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden className="shrink-0">
+      <circle cx="10" cy="10" r="10" fill="currentColor" opacity="0.15" />
+      <path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden className="shrink-0 opacity-50">
+      <path d="M6 10h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function TierCard({ t }: { t: Tier }) {
+  const paid = t.level > 0;
+  const rows = [
+    { on: paid, label: "광고", value: paid ? "없음" : "있음" },
+    { on: !!t.backup, label: "서버 백업", value: t.backup ?? "없음" },
+    { on: true, label: "뜻·발음·원문", value: `${t.fill}번`, daily: true },
+    { on: true, label: "예문", value: `${t.example}번`, daily: true },
   ];
-
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative px-6 py-24 md:py-32 overflow-hidden border-b border-border/40">
-        {/* Subtle Background Gradients matching logo tones */}
-        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 w-[40rem] h-[40rem] bg-brand-primary/10 rounded-full blur-[100px] -z-10 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-[30rem] h-[30rem] bg-brand-accent/20 rounded-full blur-[100px] -z-10 pointer-events-none opacity-70" />
-        
-        <div className="page-container text-center space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass border border-brand-primary/20 text-xs font-bold uppercase tracking-widest text-brand-secondary mb-4 bg-brand-primary/5 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-brand-primary animate-pulse shadow-[0_0_10px_rgba(79,187,245,0.7)]" />
-            Parrokit Help Center
-          </div>
-          
-          <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.15]">
-            안녕하세요.<br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-secondary via-brand-primary to-brand-accent">
-              어떻게 도와드릴까요?
-            </span>
-          </h1>
-          
-          <p className="max-w-xl mx-auto text-lg text-muted-foreground leading-relaxed font-medium">
-            Parrokit 서비스를 보다 원활하게 이용하실 수 있도록<br className="hidden sm:block" />
-            꼭 필요한 정보와 고객 지원을 제공합니다.
-          </p>
-
-          <div className="max-w-2xl mx-auto pt-8">
-            <form onSubmit={handleSearch} className="relative group/search">
-              <input 
-                type="text" 
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="도움이 필요한 키워드를 검색해 보세요..." 
-                className="w-full h-16 pl-8 pr-16 rounded-[1.25rem] bg-background/80 backdrop-blur-md border border-border outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/10 transition-all text-lg font-medium shadow-sm"
-              />
-              <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 p-3 text-brand-primary hover:bg-brand-primary/10 rounded-xl transition-all">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      {/* Navigation Cards */}
-      <section className="section-spacing bg-gradient-to-b from-background to-muted/30">
-        <div className="page-container">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {cards.map((card, i) => (
-              <Link 
-                key={i} 
-                href={card.href}
-                className="group p-10 card flex flex-col items-start bg-background shadow-sm hover:shadow-2xl hover:shadow-brand-primary/10 border-border hover:border-brand-primary/30 transition-all duration-300 relative overflow-hidden"
-              >
-                {/* Decor hover blob */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-brand-primary/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover:bg-brand-primary/10 transition-colors" />
-
-                <div className="w-16 h-16 rounded-[1.25rem] bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-8 group-hover:scale-110 group-hover:bg-brand-primary group-hover:text-white transition-all duration-300">
-                  {card.icon}
-                </div>
-                
-                <h3 className="text-2xl font-black mb-1 text-foreground group-hover:text-brand-primary transition-colors flex flex-col gap-1">
-                  <span>{card.title}</span>
-                  <span className="text-sm font-bold tracking-wider text-muted-foreground uppercase">{card.subtitle}</span>
-                </h3>
-                
-                <p className="mt-4 text-muted-foreground leading-relaxed font-medium text-sm">
-                  {card.description}
-                </p>
-                
-                <div className="mt-8 flex items-center gap-2 font-bold text-brand-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-4 group-hover:translate-x-0">
-                  자세히 보기 
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </Link>
+    <div
+      data-pick={t.pick ? "" : undefined}
+      className={`relative flex flex-col rounded-3xl p-6 print:break-inside-avoid forced-colors:border ${
+        t.pick
+          ? "bg-gradient-to-b from-[#0060f0] to-[#0042b8] text-white shadow-[0_24px_60px_-20px_rgba(0,100,255,0.6)] lg:-my-4 lg:py-10 forced-colors:border-[3px]"
+          : paid
+            ? "bg-background shadow-[0_1px_2px_rgba(17,20,24,0.04),0_10px_30px_-16px_rgba(17,20,24,0.18)]"
+            : "bg-background/50"
+      }`}
+    >
+      <div className="flex items-center justify-between">
+        <p className="font-bold">{t.name}</p>
+        {t.pick ? (
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">추천</span>
+        ) : (
+          <span className="flex gap-1" aria-hidden>
+            {[1, 2, 3, 4].map((i) => (
+              <span key={i} className={`h-1.5 w-1.5 rounded-full ${i <= t.level ? "bg-primary-fill" : "bg-border"}`} />
             ))}
-          </div>
-        </div>
-      </section>
+          </span>
+        )}
+      </div>
 
-      {/* CTA Section */}
-      <section className="section-spacing text-center border-t border-border bg-brand-primary/5 overflow-hidden relative">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
-        
-        <div className="page-container relative z-10">
-          <h2 className="text-3xl font-black mb-4">원하는 답변을 찾지 못하셨나요?</h2>
-          <p className="text-muted-foreground mb-10 max-w-lg mx-auto leading-relaxed font-medium">
-            Parrokit 고객지원팀에 직접 문의를 남겨주시면,<br />
-            가장 빠르고 정확하게 안내해 드리겠습니다.
-          </p>
-          <Link href="/support" className="inline-flex h-14 items-center gap-3 px-10 bg-brand-secondary text-white rounded-[1.25rem] font-bold hover:bg-brand-secondary/90 transition-all active:scale-95 shadow-xl shadow-brand-secondary/20">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            1:1 이메일 문의하기
-          </Link>
-        </div>
-      </section>
+      <p className="mt-6 flex items-baseline gap-1.5">
+        <span className="text-4xl font-bold tabular-nums tracking-tight">{t.parrot.toLocaleString("ko-KR")}</span>
+        <span className={`text-sm ${t.pick ? "text-white/80" : "text-text-2"}`}>패롯</span>
+      </p>
+      <p className={`text-xs ${t.pick ? "text-white/85" : "text-text-3"}`}>구독 패롯</p>
+
+      <ul className={`mt-6 space-y-2.5 border-t pt-6 text-sm ${t.pick ? "border-white/20" : "border-border"}`}>
+        {rows.map((r, i) => (
+          <Fragment key={r.label}>
+            {r.daily && !rows[i - 1]?.daily && (
+              <li aria-hidden className={`pt-1.5 text-xs font-semibold ${t.pick ? "text-white/70" : "text-text-3"}`}>
+                하루
+              </li>
+            )}
+            <li
+              className={`flex items-center gap-2 ${r.on ? (t.pick ? "" : "[&>svg]:text-primary") : t.pick ? "text-white/60" : "text-text-3"}`}
+            >
+              <Check on={r.on} />
+              <span className={`whitespace-nowrap ${r.on ? (t.pick ? "text-white/80" : "text-text-2") : ""}`}>{r.label}</span>
+              <span className="ml-auto font-semibold tabular-nums whitespace-nowrap">
+                {r.daily && <span className="sr-only">하루 </span>}
+                {r.value}
+              </span>
+            </li>
+          </Fragment>
+        ))}
+      </ul>
     </div>
   );
 }
 
+export default function Home() {
+  return (
+    <>
+      <JsonLd data={LD} />
+      {/* 첫 화면 */}
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_80%_-10%,var(--primary-soft),transparent)]" />
+        <div className="page-container grid items-center gap-14 py-14 md:py-20 lg:grid-cols-[1.1fr_1fr]">
+          <div className="space-y-7">
+            <p className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3.5 py-1.5 text-sm font-semibold text-primary">
+              영어 · 일본어 · 중국어
+            </p>
+            <h1 className="text-[2.5rem] leading-[1.2] sm:text-6xl sm:leading-[1.15] font-bold tracking-tight">
+              좋아하는 영상이
+              <br />
+              <span className="text-primary">외국어 교재</span>가 돼요
+            </h1>
+            <p className="max-w-lg text-lg text-text-2">
+              영상에 AI 자막을 붙이고, 문장은 따라 말하며, 단어는 게임과 복습으로 익히는 외국어 학습 앱
+              <strong className="text-foreground"> 패로킷</strong>.
+            </p>
+            <StoreButtons />
+            <div className="hidden lg:block">
+              <DownloadQR />
+            </div>
+          </div>
+          {/* 폰 뒤 앱 색 빛 두 개(앵무새 파랑·남색). isolate로 이 칸 안에서만 뒤로 깐다. */}
+          <div className="relative isolate">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-[42%] -z-10 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#4fbbf5]/30 blur-3xl dark:bg-[#4fbbf5]/15"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute left-[64%] top-[26%] -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1b5999]/20 blur-3xl dark:bg-[#1b5999]/35"
+            />
+            <PhoneSimulator />
+          </div>
+        </div>
+      </section>
 
+      {/* 흐름 */}
+      <section className="border-y border-border bg-surface">
+        <div className="page-container py-16">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">영상 하나로 시작하는 다섯 걸음</h2>
+          {/* 모바일은 세로 줄, 데스크톱은 가로 줄로 아이콘을 잇는다. */}
+          <ol className="mt-10 grid gap-8 lg:grid-cols-5 lg:gap-4">
+            {steps.map((s, i) => (
+              <li key={s.n} className="relative flex gap-4 lg:flex-col lg:items-center lg:text-center">
+                {i < steps.length - 1 ? (
+                  <span
+                    aria-hidden
+                    className="absolute left-6 top-14 -bottom-6 w-0.5 -translate-x-1/2 rounded-full bg-primary/20 lg:left-[calc(50%+2rem)] lg:top-6 lg:bottom-auto lg:h-0.5 lg:w-[calc(100%-3rem)] lg:translate-x-0"
+                  />
+                ) : null}
+                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-background text-primary shadow-[0_1px_2px_rgba(17,20,24,0.04),0_10px_30px_-16px_rgba(17,20,24,0.25)]">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    {s.icon}
+                  </svg>
+                </span>
+                <div className="lg:mt-4">
+                  <p className="text-xs font-bold tabular-nums text-primary">{s.n}</p>
+                  <p className="mt-0.5 font-bold">{s.title}</p>
+                  <p className="mt-1 text-sm text-text-2 lg:px-2">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
+      {/* 기능 */}
+      <section id="features">
+        <div className="page-container space-y-24 py-20 md:space-y-32 md:py-28">
+          {features.map((f, i) => {
+            const tone = TONES[f.tone];
+            return (
+              <div key={f.id} className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+                <div className={`space-y-6 ${i % 2 ? "md:order-2" : ""}`}>
+                  <p className="text-sm font-bold text-primary">{f.eyebrow}</p>
+                  <h2 className="whitespace-pre-line text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{f.title}</h2>
+                  <ul className="space-y-3.5">
+                    {f.points.map((p) => (
+                      <li key={p} className="flex gap-3 text-text-2">
+                        <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12.5 10 17 19 7" />
+                          </svg>
+                        </span>
+                        <span>{p}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Reveal>
+                <div className={`relative h-[420px] overflow-hidden rounded-[2.5rem] sm:h-[480px] ${tone.panel}`}>
+                  <div aria-hidden className={`absolute -left-16 -top-16 h-64 w-64 rounded-full blur-3xl ${tone.glow}`} />
+                  <div aria-hidden className={`absolute -bottom-20 -right-10 h-72 w-72 rounded-full blur-3xl ${tone.glow}`} />
+                  <div className="absolute left-1/2 top-12 w-[230px] -translate-x-1/2 rounded-[2.6rem] bg-[#0b0c0e] p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] sm:w-[250px]">
+                    <div className="relative overflow-hidden rounded-[2.1rem]" style={{ aspectRatio: "660 / 1434" }}>
+                      <Image src={f.screen} alt={`${f.eyebrow} 화면`} fill sizes="250px" className="object-cover" />
+                    </div>
+                  </div>
+                </div>
+                </Reveal>
+              </div>
+            );
+          })}
+
+          {/* 커뮤니티·체험 */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Link href="/community" className="group rounded-[2rem] bg-surface p-8 transition-colors hover:bg-primary-soft">
+              <div className="mb-6 flex flex-wrap gap-2" aria-hidden>
+                {COMMUNITY_TABS.map((t) => (
+                  <TabIcon key={t.name} tab={t} className="h-11 w-11" size={20} />
+                ))}
+              </div>
+              <p className="text-sm font-bold text-primary">커뮤니티</p>
+              <h2 className="mt-3 text-2xl font-bold">같이 공부해요</h2>
+              <p className="mt-3 text-text-2">문장을 나누고, 질문하고, 투표해요. 연습할수록 캐릭터도 자라요.</p>
+              <span className="mt-6 inline-block font-semibold text-primary group-hover:translate-x-1 transition-transform">둘러보기 →</span>
+            </Link>
+            {/* 앵무새 자리: 폰 폭에선 글 아래(pb), sm부터 글 옆(pr). 앵무새 크기·옆 여백은 px로 둬서
+                글자를 크게 키워도 같이 커져 글 칸을 밀어내지 않는다. */}
+            <Link href="/try" data-print-color="" className="group relative overflow-hidden rounded-[2rem] bg-primary-fill p-8 pb-28 text-white sm:pb-8 sm:pr-[176px]">
+              <Image
+                src="/parrot.webp"
+                alt=""
+                width={150}
+                height={158}
+                className="pointer-events-none absolute -bottom-6 -right-4 w-[112px] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-4deg] sm:w-[160px]"
+              />
+              <p className="text-sm font-bold">체험</p>
+              <h2 className="mt-3 text-2xl font-bold">앱 받기 전에 맛보기</h2>
+              <p className="mt-3">단어 게임과 따라 말하기를 여기서 바로 해 보세요.</p>
+              <span className="mt-6 inline-block font-semibold group-hover:translate-x-1 transition-transform">체험해 보기 →</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 구독 */}
+      <section className="border-t border-border bg-surface">
+        <div className="page-container py-20 sm:py-24">
+          <div className="max-w-2xl">
+            <p className="text-sm font-bold text-primary">구독</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight">무료로 시작하고, 더 필요하면 구독</h2>
+          </div>
+          <TierScroller>
+            {tiers.map((t) => (
+              <TierCard key={t.name} t={t} />
+            ))}
+          </TierScroller>
+          <ul className="mt-10 flex flex-wrap gap-2 text-xs text-text-2">
+            {["월간 · 연간", "가격은 앱 구독 화면에서", "해지는 스토어 구독 관리에서"].map((x) => (
+              <li key={x} className="rounded-full bg-background px-3 py-1.5">
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 작업 메모(공개 저장소라 올리지 않는다)
+/.claude/

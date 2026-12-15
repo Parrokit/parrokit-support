@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 로컬 작업 메모·점검 스크립트(gitignore). 사이트 코드가 아니다.
+    ".claude/**",
   ]),
 ]);
 
