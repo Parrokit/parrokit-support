@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Article, LegalPage, Table } from "@/components/legal";
+import { CONTACT_EMAIL, contactMailto } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",
@@ -171,8 +172,8 @@ export default function PrivacyPage() {
           <li>개인정보 보호책임자: Parrokit 운영자</li>
           <li>
             이메일:{" "}
-            <a className="text-brand-primary hover:underline" href="mailto:cnsqodla2056@gmail.com">
-              cnsqodla2056@gmail.com
+            <a className="text-brand-primary hover:underline" href={contactMailto()}>
+              {CONTACT_EMAIL}
             </a>
           </li>
         </ul>

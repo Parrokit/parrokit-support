@@ -173,7 +173,7 @@ export const FAQS: Faq[] = [
     id: "shadowing-score",
     category: "학습",
     q: "따라 말하기 점수는 어떻게 매기나요?",
-    keywords: ["마이크", "음성 인식", "발음 평가"],
+    keywords: ["마이크", "음성 인식", "발음 평가", "발음 점수", "쉐도잉"],
     a: [
       "기기의 음성 인식으로 말한 문장을 글로 바꿔 원문과 얼마나 비슷한지 점수로 보여 줘요. 80점 이상이면 성공이에요.",
       "발음을 하나하나 교정해 주지는 않아요. 녹음은 서버에 저장되지 않아요.",
@@ -183,6 +183,8 @@ export const FAQS: Faq[] = [
     id: "word-games",
     category: "학습",
     q: "단어 게임에는 무엇이 있나요?",
+    // 검색 칸은 친 말 전체가 들어 있는지만 본다(12-16, 201번): '철자'·'미니게임'·'영어 게임'·'게임 잠김'(단어 10개 전 잠금)이 0건이었다.
+    keywords: ["철자", "미니게임", "영어 게임", "게임 잠김"],
     a: [
       "예문 빈칸 채우기, 뜻 고르기, 듣고 고르기, OX 퀴즈, 카드 짝 맞추기, 뜻 그대로 쓰기, 스펠링 쓰기 일곱 가지예요.",
       "보관함 > 단어에서 '내 단어' 줄의 게임기 아이콘('단어 게임')을 누르세요. 단어가 10개 이상 있어야 해요.",
@@ -192,6 +194,7 @@ export const FAQS: Faq[] = [
     id: "review",
     category: "학습",
     q: "복습은 언제 다시 나오나요?",
+    keywords: ["단어 복습", "문장 복습", "오늘 복습"],
     a: ["처음엔 1일 뒤, 그다음 3일 뒤, 그 뒤로는 점점 간격이 늘어나요(최대 1년). '다시'를 누르면 오늘 한 번 더 나와요."],
   },
   {
@@ -205,6 +208,8 @@ export const FAQS: Faq[] = [
     id: "word-test",
     category: "학습",
     q: "단어 시험지를 뽑을 수 있나요?",
+    // '시험지'·'PDF'·'인쇄'는 본문에서 걸린다. '프린트'로 찾으면 0건이었다(12-17, 260번).
+    keywords: ["프린트", "단어 테스트"],
     a: ["보관함 > 단어에서 '시험지 만들기'를 누르면 A4 PDF로 만들어져요. 답안을 함께 넣을 수 있고, 보내거나 인쇄할 수 있어요."],
   },
 
@@ -213,7 +218,7 @@ export const FAQS: Faq[] = [
     id: "new-phone",
     category: "데이터",
     q: "폰을 바꾸면 기록이 이어지나요?",
-    keywords: ["기기 변경", "폰 바꾸기", "기기 이동", "옮기기"],
+    keywords: ["기기 변경", "폰 바꾸기", "폰 바꿈", "기기 이동", "옮기기"],
     a: [
       "같은 계정으로 로그인하면 문장, 단어, 학습 진도, 패롯·크래커가 그대로 돌아와요.",
       "클립은 기기에 저장돼요. 구독 중 서버에 백업한 클립은 돌아오고, 그 밖의 클립은 바꾸기 전에 '백업'으로 파일을 만들어 두세요.",
@@ -250,6 +255,7 @@ export const FAQS: Faq[] = [
     id: "report-block",
     category: "커뮤니티",
     q: "불쾌한 글이나 사용자를 신고·차단하고 싶어요.",
+    keywords: ["욕설", "커뮤니티 약속", "커뮤니티 규칙"],
     a: [
       "글·댓글·공유 문장의 메뉴에서 '신고' 또는 '차단'을 누르세요.",
       "차단한 사용자는 커뮤니티 메뉴 > 커뮤니티 설정 > '차단한 사용자'에서 보고 풀 수 있어요.",
@@ -258,19 +264,27 @@ export const FAQS: Faq[] = [
 ];
 
 // 화면을 따라 하는 도움말이 있는 질문 → 도움말 문서 slug. 답 아래에 '화면으로 보기' 칩을 단다.
+// 값은 도움말 slug, 질문이 그 도움말의 한 단계만 가리키면 'slug#단계 제목'(그 단계로 바로 간다, 12-16, 209번).
+// 번호(#step-N)가 아니라 제목으로 적는다(211번) — 도움말에 단계를 끼우면 번호는 조용히 다른 단계를 가리킨다.
+// 제목이 없어지면 .claude/qa/faq-help.mts가 잡는다(사이트는 맨 위로 보낸다).
 export const FAQ_HELP: Record<string, string> = {
   "delete-account": "delete-account",
   "sub-benefits": "subscription",
-  "sub-where": "subscription",
+  // 답이 1단계를 말하는 둘은 1단계로 — 링크 앞 작은 폰 화면도 그 단계 그림이 된다(12-17, 290번).
+  "sub-where": "subscription#더보기 > 상품 > 구독",
+  // 도움말 화면에 그 일이 보이는 짝만 잇는다(12-16, 207번): 구독 화면 아래 '구매 복원'(subscription 4단계 그림),
+  // 자동 자막 비용 안내(add-clip '자동 자막' 단계 그림). 팁 글에만 있는 해지·30MB·신고는 '화면으로 보기'가 맞지 않아 안 잇는다.
+  restore: "subscription#구독 시작하기",
   "parrot-what": "parrot",
-  "fill-limit": "parrot",
-  cracker: "parrot",
-  "clip-add": "add-clip",
-  "subtitle-sync": "add-clip",
+  "fill-limit": "parrot#하루 한도 늘리기",
+  cracker: "parrot#환전소",
+  "clip-add": "add-clip#보관함 오른쪽 위 '+'",
+  "parrot-cost": "add-clip#자동 자막",
+  "subtitle-sync": "add-clip#구간 다듬기",
   shorts: "shorts",
   review: "review",
   "new-phone": "backup",
   backup: "backup",
   "community-tabs": "community-post",
-  "question-bounty": "community-post",
+  "question-bounty": "community-post#무엇을 올릴지 고르기",
 };

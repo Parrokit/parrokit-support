@@ -4,6 +4,14 @@ export const APP_STORE_URL = "https://apps.apple.com/kr/app/id6751800510";
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.bull.parrokit";
 export const CONTACT_EMAIL = "cnsqodla2056@gmail.com";
 
+// 문의 메일 링크는 여기서만 만든다(12-16, 228번). 전엔 /support만 제목을 달고 바닥글·약관·방침·FAQ 글 속 주소는 빈 제목이라
+// 받은 편지함에서 한데 모이지 않았고, 약관·방침은 주소를 손으로 적어 두었다.
+export const CONTACT_SUBJECT = "[패로킷 문의]";
+export function contactMailto(body?: string) {
+  const query = [`subject=${encodeURIComponent(CONTACT_SUBJECT)}`, ...(body ? [`body=${encodeURIComponent(body)}`] : [])];
+  return `mailto:${CONTACT_EMAIL}?${query.join("&")}`;
+}
+
 export const NAV_LINKS = [
   { href: "/#features", label: "기능" },
   { href: "/help", label: "도움말" },

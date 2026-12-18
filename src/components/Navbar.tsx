@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Logo from "./Logo";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { APP_STORE_URL, NAV_LINKS } from "./site";
@@ -46,11 +46,17 @@ export default function Navbar({ qr }: { qr?: ReactNode }) {
     const onDown = (e: PointerEvent) => {
       if (menu.current && !menu.current.contains(e.target as Node)) close();
     };
+    // 마지막 '앱 받기'에서 Tab으로 빠져나가면 열린 메뉴가 그대로 남아 다음 초점(본문 '도움말' 링크)을 덮었다(12-16).
+    const onFocus = (e: FocusEvent) => {
+      if (menu.current && !menu.current.contains(e.target as Node)) close();
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
+    document.addEventListener("focusin", onFocus);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("focusin", onFocus);
     };
   }, [menuOpen]);
 
@@ -62,11 +68,11 @@ export default function Navbar({ qr }: { qr?: ReactNode }) {
     >
       <div className="page-container flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="패로킷 홈">
-          <Image src="/pa_logo.png" alt="" width={32} height={32} className="rounded-[9px]" loading="eager" />
+          <Logo size={32} className="rounded-[9px]" eager />
           <span className="text-lg font-bold tracking-tight">패로킷</span>
         </Link>
 
-        <nav aria-label="주 메뉴" className="hidden items-center gap-1 text-[15px] md:flex">
+        <nav aria-label="주 메뉴" className="hidden items-center gap-1 text-[0.9375rem] md:flex">
           {NAV_LINKS.map((l) => {
             const active = isActive(pathname, l.href);
             return (
@@ -110,12 +116,14 @@ export default function Navbar({ qr }: { qr?: ReactNode }) {
             </svg>
           </summary>
           {/* 지금 페이지 링크를 누르면 주소가 안 바뀌어 위 pathname 효과로는 안 닫혀서, 링크를 누르면 바로 닫는다. */}
+          {/* 위 막대에 붙은 칸이라 쪽을 내려도 같이 안 내려간다. 낮은 화면(400% 확대 320×256 등)에선 칸을 줄이고, 그래도 넘치면 칸 안에서 내린다(67차 160). */}
+          {/* 폭은 rem(14rem)이라 기본 글자를 키우면 같이 넓어진다 — 320 폭·24px에선 336px로 화면 왼쪽이 잘려 화면 폭 − 2.5rem을 넘지 않게(339). */}
           <nav
             aria-label="주 메뉴"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("a") && menu.current) menu.current.open = false;
             }}
-            className="absolute right-0 top-12 w-56 rounded-2xl bg-background p-2 shadow-xl"
+            className="absolute right-0 top-12 max-h-[calc(100svh-4rem)] w-56 max-w-[calc(100vw-2.5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-background p-2 shadow-xl"
           >
             {NAV_LINKS.map((l) => {
               const active = isActive(pathname, l.href);
@@ -124,14 +132,14 @@ export default function Navbar({ qr }: { qr?: ReactNode }) {
                   key={l.href}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`block rounded-xl px-4 py-3 text-[15px] hover:bg-surface ${active ? "bg-surface font-semibold" : ""}`}
+                  className={`block rounded-xl px-4 py-3 text-[0.9375rem] short:py-2.5 hover:bg-surface ${active ? "bg-surface font-semibold" : ""}`}
                 >
                   {l.label}
                 </Link>
               );
             })}
             {/* 폰에서는 기기에 맞는 스토어로 보낸다(/download가 iOS·안드로이드를 가린다). */}
-            <a href="/download" className="mt-1 block rounded-xl bg-primary-fill forced-colors:border px-4 py-3 text-center text-[15px] font-semibold text-white">
+            <a href="/download" className="mt-1 block rounded-xl bg-primary-fill forced-colors:border px-4 py-3 short:py-2.5 text-center text-[0.9375rem] font-semibold text-white">
               앱 받기
             </a>
           </nav>

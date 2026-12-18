@@ -1,6 +1,11 @@
 import { Article, LegalPage, Table } from "@/components/legal";
 
-export const metadata = { title: "개인정보처리방침 (2026.03.21 이전 판)", robots: { index: false } };
+export const metadata = {
+  title: "개인정보처리방침 (이전 판 · 2026.03.21)",
+  // 설명을 두지 않으면 홈 설명을 물려받아, 이 주소를 공유하면 홈 소개가 뜬다(62차 150).
+  description: "패로킷(Parrokit) 개인정보처리방침 이전 판 (2026년 3월 21일 시행)",
+  robots: { index: false },
+};
 
 const versions = [
   { href: "/privacy", label: "현행 · 2026.12.01" },
@@ -83,7 +88,7 @@ export default function PrivacyPageArchive() {
               <>
                 거래 고유 식별자, 영수증(Receipt) 데이터, 구매 상세 내역
                 <br />
-                <span className="text-[0.8em] font-semibold opacity-70">※ 민감한 신용카드/계좌 정보는 직접 제공되거나 저장되지 않습니다.</span>
+                <span className="text-[0.8em] font-semibold text-text-2">※ 민감한 신용카드/계좌 정보는 직접 제공되거나 저장되지 않습니다.</span>
               </>,
             ],
           ]}

@@ -64,12 +64,19 @@ export function shuffle<T>(items: T[]): T[] {
   return copy;
 }
 
-export function speak(text: string, lang = "en-US") {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-  window.speechSynthesis.cancel();
+// 소리가 안 나면 false(읽기 기능이 아예 없을 때) 또는 onFail(목소리가 없어 읽기가 실패했을 때)로 알린다 —
+// 전엔 둘째 경우가 아무 일 없이 끝나 '듣고 고르기'를 할 수 없었다(12-16).
+export function speak(text: string, lang = "en-US", onFail?: () => void) {
+  const synth = typeof window === "undefined" ? undefined : window.speechSynthesis;
+  if (!synth || typeof SpeechSynthesisUtterance === "undefined") return false;
+  synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
   u.rate = 0.9;
-  window.speechSynthesis.speak(u);
+  // 다른 소리로 끊긴 것(canceled·interrupted)은 실패가 아니다.
+  u.onerror = (e) => {
+    if (e.error !== "canceled" && e.error !== "interrupted") onFail?.();
+  };
+  synth.speak(u);
   return true;
 }

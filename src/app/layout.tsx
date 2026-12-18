@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import DownloadQR from "@/components/DownloadQR";
 import Footer from "@/components/Footer";
+import CleanCopy from "@/components/CleanCopy";
 
 // 앱(IBMPlexSansKR)과 같은 글꼴.
 const plex = IBM_Plex_Sans_KR({
@@ -60,6 +61,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <CleanCopy />
       </body>
     </html>
   );

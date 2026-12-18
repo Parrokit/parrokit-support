@@ -32,9 +32,9 @@ export default function CommunityPage() {
           <div className="relative mx-auto">
             {/* 빛은 위아래로만 넓힌다 — 옆으로 넓히면 좁은 폰(320px)에서 가로로 넘쳤다. 흐림이 옆으로도 번진다. */}
             <div aria-hidden className="absolute inset-x-0 -inset-y-[32px] rounded-full bg-primary-soft blur-3xl" />
-            <div className="relative w-[250px] max-w-full rounded-[2.6rem] bg-[#0b0c0e] p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] md:w-[290px]">
+            <div className="relative w-[250px] max-w-full rounded-[2.6rem] bg-[#0b0c0e] p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] md:w-[290px] short:w-[calc((100svh-5rem)*0.46)]">
               <div className="relative overflow-hidden rounded-[2.1rem]" style={{ aspectRatio: "660 / 1434" }}>
-                <Image src="/screens/community.webp" alt="커뮤니티에 무엇을 올릴지 고르는 화면" fill sizes="290px" className="object-cover" loading="eager" fetchPriority="high" />
+                <Image src="/screens/community.webp" alt="커뮤니티에 무엇을 올릴지 고르는 화면" fill sizes="(max-width: 639px) 240px, 290px" className="object-cover dark:brightness-[.85]" loading="eager" fetchPriority="high" />
               </div>
             </div>
           </div>

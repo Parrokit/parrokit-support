@@ -10,5 +10,14 @@ export function GET(request: Request) {
   // Apple 기기는 모두 App Store로 보낸다(데스크톱 위 메뉴 '앱 받기'도 맥에서 App Store로 간다).
   if (/iPhone|iPad|iPod|Macintosh/i.test(ua)) target = APP_STORE_URL;
   else if (/Android/i.test(ua)) target = PLAY_STORE_URL;
-  return Response.redirect(new URL(target, request.url), 302);
+  // 답이 기기(UA)마다 다르니 어디에도 담아 두지 말라고 적는다(12-16, 232번). 전엔 Cache-Control·Vary가 없어,
+  // 중간 캐시나 앱 안 브라우저가 한 번 받은 넘김을 다른 기기에도 돌려줄 수 있었다(안드로이드에 App Store 등).
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: new URL(target, request.url).toString(),
+      "Cache-Control": "private, no-store",
+      Vary: "User-Agent",
+    },
+  });
 }

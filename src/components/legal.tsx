@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Children, isValidElement } from "react";
+import { joinDot, joinDots } from "./joinDots";
 import LegalToc, { type TocItem } from "./LegalToc";
 import ScrollRegion from "./ScrollRegion";
 
 export type LegalVersion = { href: string; label: string; current?: boolean };
 
 type ArticleProps = { num: string; title: string; children: React.ReactNode };
+
 
 export function Article({ num, title, children }: ArticleProps) {
   return (
@@ -15,18 +17,19 @@ export function Article({ num, title, children }: ArticleProps) {
         <span aria-hidden className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary-soft text-sm font-bold tabular-nums text-primary">
           {num}
         </span>
-        {title}
+        {joinDot(title)}
       </h2>
-      <div className="space-y-4 leading-relaxed text-muted-foreground sm:pl-12">{children}</div>
+      <div className="space-y-4 leading-relaxed text-muted-foreground sm:pl-12">{joinDots(children)}</div>
     </section>
   );
 }
 
 // 폰 폭(sm 아래)에서는 줄마다 카드로: 첫 칸은 굵은 제목, 나머지는 '머리글 | 값' 두 칸 줄(머리글은 data-label로 CSS가 그림).
 // 옆으로 밀지 않아도 다 보인다. 표 구조가 display를 바꾸면 사라지는 브라우저가 있어 role을 적어 둔다. 데스크톱·인쇄는 표 그대로.
+// 인쇄: 옆으로 미는 상자(overflow)는 크롬이 장 사이에서 쪼개지 않아 표가 통째로 다음 장으로 가고 조 제목만 남았다 — 인쇄 땐 overflow를 풀어 줄 단위로 넘어가게(331).
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <ScrollRegion label="옆으로 밀어 보는 표" className="overflow-x-auto rounded-2xl bg-surface focus-visible:rounded-2xl">
+    <ScrollRegion label="옆으로 밀어 보는 표" className="overflow-x-auto rounded-2xl bg-surface focus-visible:rounded-2xl print:overflow-visible">
       <table role="table" className="w-full text-sm text-left">
         <thead className="text-foreground max-sm:hidden">
           <tr role="row">
@@ -45,13 +48,17 @@ export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][
                   key={j}
                   role="cell"
                   data-label={head[j]}
-                  className={`px-4 py-3 max-sm:px-0 ${
+                  // 짧은 값('미국 등', 'RevenueCat, Inc.')은 표에서 안 쪼갠다 — 1024 폭(옆 목차 열)에서 '국가' 칸이 좁아
+                  // '미국 / 등', 'RevenueCat, / Inc.'로 갈라졌다(318). 첫 칸(이름)은 16자, 나머지는 8자까지.
+                  className={`px-4 py-3 max-sm:px-0 ${typeof cell === "string" && cell.length <= (j === 0 ? 16 : 8) ? "sm:whitespace-nowrap" : ""} ${
                     j === 0
-                      ? "text-foreground font-semibold max-sm:block max-sm:pb-1.5 max-sm:pt-0 max-sm:text-[15px]"
+                      ? "text-foreground font-semibold max-sm:block max-sm:pb-1.5 max-sm:pt-0 max-sm:text-[0.9375rem]"
                       : "max-sm:grid max-sm:grid-cols-[5.5rem_minmax(0,1fr)] max-sm:gap-3 max-sm:py-1 max-sm:before:text-xs max-sm:before:font-bold max-sm:before:leading-6 max-sm:before:text-text-3 max-sm:before:content-[attr(data-label)]"
                   }`}
                 >
-                  {cell}
+                  {/* 폰 폭에선 칸이 격자(이름표+값)라, 값이 글·<br>·<span> 여러 조각이면 조각마다 격자 칸을 따로 차지해
+                      뒤 조각이 좁은 이름표 칸으로 떨어졌다. 한 덩어리로 묶어 값 칸에 둔다. */}
+                  <div>{joinDots(cell)}</div>
                 </td>
               ))}
             </tr>
@@ -80,7 +87,7 @@ export function LegalPage({
   children: React.ReactNode;
 }) {
   const toc: TocItem[] = Children.toArray(children).flatMap((c) =>
-    isValidElement<ArticleProps>(c) && c.type === Article ? [{ id: `a${c.props.num}`, label: c.props.title }] : [],
+    isValidElement<ArticleProps>(c) && c.type === Article ? [{ id: `a${c.props.num}`, label: joinDot(c.props.title) }] : [],
   );
 
   return (
@@ -88,7 +95,7 @@ export function LegalPage({
       <div className="mx-auto max-w-6xl">
         {/* 폰 폭에선 '← 홈'과 판 칩을 늘 두 줄로. 한 줄에 5px 모자라서, 글꼴이 늦게 바뀔 때 1줄↔2줄이 되며 아래가 밀렸다. */}
         <nav aria-label="문서 버전" className="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between print:hidden">
-          <Link href="/" className="text-sm font-semibold text-text-2 hover:text-foreground">
+          <Link href="/" className="-my-1.5 inline-block py-1.5 text-sm font-semibold text-text-2 hover:text-foreground">
             ← 홈
           </Link>
           <ul className="flex flex-wrap gap-2 text-sm">
@@ -110,9 +117,12 @@ export function LegalPage({
 
         <header className="mt-10 max-w-3xl print:mt-0">
           <h1 className="text-4xl font-bold tracking-tight lg:text-5xl">{title}</h1>
-          <p className="mt-4 text-base leading-relaxed text-text-2 sm:text-lg">{intro}</p>
+          <p className="mt-4 text-base leading-relaxed text-text-2 sm:text-lg">{joinDot(intro)}</p>
           <p className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-foreground px-3 py-1 text-background">시행 {effective}</span>
+            {/* 인쇄 기본값(배경 그래픽 끔)에선 검은 바탕이 빠지고 흰 글자만 남아 흐렸다 — 바탕색을 그대로 찍는다. */}
+            <span data-print-color className="rounded-full bg-foreground px-3 py-1 text-background">
+              시행 {effective}
+            </span>
             {announced ? <span className="rounded-full bg-surface px-3 py-1 text-text-2">공고 {announced}</span> : null}
           </p>
           {notice ? <div className="mt-6">{notice}</div> : null}

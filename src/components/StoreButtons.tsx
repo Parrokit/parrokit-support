@@ -28,14 +28,14 @@ export default function StoreButtons({ className = "" }: { className?: string })
       <a href={APP_STORE_URL} data-print-color="" className={base} aria-label="App Store에서 패로킷 받기">
         <AppleMark />
         <span className="flex flex-col leading-tight text-left">
-          <span className="text-[11px] opacity-80">App Store에서</span>
+          <span className="text-[0.6875rem] opacity-80">App Store에서</span>
           <span className="text-base font-semibold">다운로드</span>
         </span>
       </a>
       <a href={PLAY_STORE_URL} data-print-color="" className={base} aria-label="Google Play에서 패로킷 받기">
         <PlayMark />
         <span className="flex flex-col leading-tight text-left">
-          <span className="text-[11px] opacity-80">Google Play에서</span>
+          <span className="text-[0.6875rem] opacity-80">Google Play에서</span>
           <span className="text-base font-semibold">다운로드</span>
         </span>
       </a>

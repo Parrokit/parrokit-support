@@ -122,38 +122,46 @@ function TierCard({ t }: { t: Tier }) {
   return (
     <div
       data-pick={t.pick ? "" : undefined}
-      className={`relative flex flex-col rounded-3xl p-6 print:break-inside-avoid forced-colors:border ${
+      className={`relative flex flex-col rounded-3xl p-6 print:break-inside-avoid print:shadow-none forced-colors:border ${
         t.pick
-          ? "bg-gradient-to-b from-[#0060f0] to-[#0042b8] text-white shadow-[0_24px_60px_-20px_rgba(0,100,255,0.6)] lg:-my-4 lg:py-10 forced-colors:border-[3px]"
+          ? // 위쪽 #0060f0에서 흰 글 80%는 3.96:1이라 글은 모두 90%(4.61:1), '추천'은 흰 바탕 파란 글로(320).
+            "bg-gradient-to-b from-[#0060f0] to-[#0042b8] text-white shadow-[0_24px_60px_-20px_rgba(0,100,255,0.6)] lg:-my-4 lg:py-10 forced-colors:border-[3px]"
           : paid
             ? "bg-background shadow-[0_1px_2px_rgba(17,20,24,0.04),0_10px_30px_-16px_rgba(17,20,24,0.18)]"
-            : "bg-background/50"
+            : // 카드 다섯 장이 2열(640~1023)이면 한 장이 혼자 남는다. 무료를 한 줄 다 쓰게 하고 표는 오른쪽에 둔다(315).
+              "bg-background/50 sm:max-lg:col-span-2 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-x-8"
       }`}
     >
-      <div className="flex items-center justify-between">
-        <p className="font-bold">{t.name}</p>
-        {t.pick ? (
-          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">추천</span>
-        ) : (
-          <span className="flex gap-1" aria-hidden>
-            {[1, 2, 3, 4].map((i) => (
-              <span key={i} className={`h-1.5 w-1.5 rounded-full ${i <= t.level ? "bg-primary-fill" : "bg-border"}`} />
-            ))}
-          </span>
-        )}
+      <div>
+        <div className="flex items-center justify-between">
+          <p className="font-bold">{t.name}</p>
+          {t.pick ? (
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#0050d6] forced-colors:border">추천</span>
+          ) : (
+            <span className="flex gap-1" aria-hidden>
+              {[1, 2, 3, 4].map((i) => (
+                <span key={i} className={`h-1.5 w-1.5 rounded-full ${i <= t.level ? "bg-primary-fill" : "bg-border"}`} />
+              ))}
+            </span>
+          )}
+        </div>
+
+        <p className="mt-6 flex items-baseline gap-1.5">
+          <span className="text-4xl font-bold tabular-nums tracking-tight">{t.parrot.toLocaleString("ko-KR")}</span>
+          <span className={`text-sm ${t.pick ? "text-white/90" : "text-text-2"}`}>패롯</span>
+        </p>
+        <p className={`text-xs ${t.pick ? "text-white/90" : "text-text-3"}`}>구독 패롯</p>
       </div>
 
-      <p className="mt-6 flex items-baseline gap-1.5">
-        <span className="text-4xl font-bold tabular-nums tracking-tight">{t.parrot.toLocaleString("ko-KR")}</span>
-        <span className={`text-sm ${t.pick ? "text-white/80" : "text-text-2"}`}>패롯</span>
-      </p>
-      <p className={`text-xs ${t.pick ? "text-white/85" : "text-text-3"}`}>구독 패롯</p>
-
-      <ul className={`mt-6 space-y-2.5 border-t pt-6 text-sm ${t.pick ? "border-white/20" : "border-border"}`}>
+      <ul
+        className={`mt-6 space-y-2.5 border-t pt-6 text-sm ${t.pick ? "border-white/20" : "border-border"} ${
+          paid ? "" : "sm:max-lg:mt-0 sm:max-lg:border-t-0 sm:max-lg:border-l sm:max-lg:pt-0 sm:max-lg:pl-8"
+        }`}
+      >
         {rows.map((r, i) => (
           <Fragment key={r.label}>
             {r.daily && !rows[i - 1]?.daily && (
-              <li aria-hidden className={`pt-1.5 text-xs font-semibold ${t.pick ? "text-white/70" : "text-text-3"}`}>
+              <li aria-hidden className={`pt-1.5 text-xs font-semibold ${t.pick ? "text-white/90" : "text-text-3"}`}>
                 하루
               </li>
             )}
@@ -161,7 +169,7 @@ function TierCard({ t }: { t: Tier }) {
               className={`flex items-center gap-2 ${r.on ? (t.pick ? "" : "[&>svg]:text-primary") : t.pick ? "text-white/60" : "text-text-3"}`}
             >
               <Check on={r.on} />
-              <span className={`whitespace-nowrap ${r.on ? (t.pick ? "text-white/80" : "text-text-2") : ""}`}>{r.label}</span>
+              <span className={`whitespace-nowrap ${r.on ? (t.pick ? "text-white/90" : "text-text-2") : ""}`}>{r.label}</span>
               <span className="ml-auto font-semibold tabular-nums whitespace-nowrap">
                 {r.daily && <span className="sr-only">하루 </span>}
                 {r.value}
@@ -181,8 +189,9 @@ export default function Home() {
       {/* 첫 화면 */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_80%_-10%,var(--primary-soft),transparent)]" />
-        <div className="page-container grid items-center gap-14 py-14 md:py-20 lg:grid-cols-[1.1fr_1fr]">
-          <div className="space-y-7">
+        {/* lg부터 위아래 여백을 줄이고 폰을 창 높이에 맞춰, 1024×768 같은 가로 태블릿·노트북에서도 첫 칸(QR·화면 고르기 단추)이 한 화면에 든다(321). */}
+        <div className="page-container grid items-center gap-14 py-14 md:py-20 lg:py-12 short:py-8 lg:grid-cols-[1.1fr_1fr] print:gap-6 print:py-6">
+          <div className="space-y-7 print:space-y-5">
             <p className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3.5 py-1.5 text-sm font-semibold text-primary">
               영어 · 일본어 · 중국어
             </p>
@@ -204,11 +213,11 @@ export default function Home() {
           <div className="relative isolate">
             <div
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-[42%] -z-10 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#4fbbf5]/30 blur-3xl dark:bg-[#4fbbf5]/15"
+              className="pointer-events-none absolute left-1/2 top-[42%] -z-10 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#4fbbf5]/30 blur-3xl dark:bg-[#4fbbf5]/15 print:hidden"
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute left-[64%] top-[26%] -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1b5999]/20 blur-3xl dark:bg-[#1b5999]/35"
+              className="pointer-events-none absolute left-[64%] top-[26%] -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1b5999]/20 blur-3xl dark:bg-[#1b5999]/35 print:hidden"
             />
             <PhoneSimulator />
           </div>
@@ -247,11 +256,11 @@ export default function Home() {
 
       {/* 기능 */}
       <section id="features">
-        <div className="page-container space-y-24 py-20 md:space-y-32 md:py-28">
+        <div className="page-container space-y-24 py-20 md:space-y-32 md:py-28 print:space-y-10 print:py-10">
           {features.map((f, i) => {
             const tone = TONES[f.tone];
             return (
-              <div key={f.id} className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+              <div key={f.id} className="grid items-center gap-10 md:grid-cols-2 md:gap-16 print:break-inside-avoid print:grid-cols-2 print:gap-8">
                 <div className={`space-y-6 ${i % 2 ? "md:order-2" : ""}`}>
                   <p className="text-sm font-bold text-primary">{f.eyebrow}</p>
                   <h2 className="whitespace-pre-line text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{f.title}</h2>
@@ -269,12 +278,12 @@ export default function Home() {
                   </ul>
                 </div>
                 <Reveal>
-                <div className={`relative h-[420px] overflow-hidden rounded-[2.5rem] sm:h-[480px] ${tone.panel}`}>
-                  <div aria-hidden className={`absolute -left-16 -top-16 h-64 w-64 rounded-full blur-3xl ${tone.glow}`} />
-                  <div aria-hidden className={`absolute -bottom-20 -right-10 h-72 w-72 rounded-full blur-3xl ${tone.glow}`} />
-                  <div className="absolute left-1/2 top-12 w-[230px] -translate-x-1/2 rounded-[2.6rem] bg-[#0b0c0e] p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] sm:w-[250px]">
+                <div className={`relative h-[420px] overflow-hidden rounded-[2.5rem] sm:h-[480px] print:h-[400px] ${tone.panel}`}>
+                  <div aria-hidden className={`absolute -left-16 -top-16 h-64 w-64 rounded-full blur-3xl print:hidden ${tone.glow}`} />
+                  <div aria-hidden className={`absolute -bottom-20 -right-10 h-72 w-72 rounded-full blur-3xl print:hidden ${tone.glow}`} />
+                  <div className="absolute left-1/2 top-12 w-[230px] -translate-x-1/2 rounded-[2.6rem] bg-[#0b0c0e] p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] sm:w-[250px] print:shadow-none">
                     <div className="relative overflow-hidden rounded-[2.1rem]" style={{ aspectRatio: "660 / 1434" }}>
-                      <Image src={f.screen} alt={`${f.eyebrow} 화면`} fill sizes="250px" className="object-cover" />
+                      <Image src={f.screen} alt={`${f.eyebrow} 화면`} fill sizes="250px" className="object-cover dark:brightness-[.85]" />
                     </div>
                   </div>
                 </div>
@@ -285,7 +294,7 @@ export default function Home() {
 
           {/* 커뮤니티·체험 */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Link href="/community" className="group rounded-[2rem] bg-surface p-8 transition-colors hover:bg-primary-soft">
+            <Link href="/community" className="group rounded-[2rem] bg-surface p-8 transition-colors hover:bg-primary-soft print:break-inside-avoid">
               <div className="mb-6 flex flex-wrap gap-2" aria-hidden>
                 {COMMUNITY_TABS.map((t) => (
                   <TabIcon key={t.name} tab={t} className="h-11 w-11" size={20} />
@@ -298,12 +307,13 @@ export default function Home() {
             </Link>
             {/* 앵무새 자리: 폰 폭에선 글 아래(pb), sm부터 글 옆(pr). 앵무새 크기·옆 여백은 px로 둬서
                 글자를 크게 키워도 같이 커져 글 칸을 밀어내지 않는다. */}
-            <Link href="/try" data-print-color="" className="group relative overflow-hidden rounded-[2rem] bg-primary-fill p-8 pb-28 text-white sm:pb-8 sm:pr-[176px]">
+            <Link href="/try" data-print-color="" className="group relative overflow-hidden rounded-[2rem] bg-primary-fill p-8 pb-28 text-white sm:pb-8 sm:pr-[176px] print:break-inside-avoid">
               <Image
                 src="/parrot.webp"
                 alt=""
                 width={150}
                 height={158}
+                sizes="(min-width: 640px) 160px, 112px"
                 className="pointer-events-none absolute -bottom-6 -right-4 w-[112px] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-4deg] sm:w-[160px]"
               />
               <p className="text-sm font-bold">체험</p>
@@ -317,8 +327,9 @@ export default function Home() {
 
       {/* 구독 */}
       <section className="border-t border-border bg-surface">
-        <div className="page-container py-20 sm:py-24">
-          <div className="max-w-2xl">
+        {/* 인쇄: 위 여백 96px 그대로면 '구독' 머리·무료 칸이 커뮤니티·체험 칸 아래(빈 2/3)에 못 들어가 통째로 다음 장 — 7장→6장(332). */}
+        <div className="page-container py-20 sm:py-24 print:pb-0 print:pt-4">
+          <div className="max-w-2xl print:break-inside-avoid print:break-after-avoid">
             <p className="text-sm font-bold text-primary">구독</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight">무료로 시작하고, 더 필요하면 구독</h2>
           </div>

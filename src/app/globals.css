@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* 다크 모드는 화면에서만. 기기가 다크일 때 인쇄하면 다크 색(파랑 #3d8bff·회색 #7b8592·옛 약관 dark:text-amber-200)이
+   흰 종이에 그대로 나와 대비가 1.1~3.7:1로 떨어졌다(12-16, printdark.mjs). 종이는 늘 밝은 색으로. */
+@custom-variant dark (@media screen and (prefers-color-scheme: dark));
+/* 높이가 낮은 화면(폰을 가로로 눕힘 등). 폰 그림을 화면 높이에 맞춰 줄이고 위 여백을 덜어 한 화면에 들어오게 한다(66차 158). */
+@custom-variant short (@media screen and (max-height: 500px));
+/* 자바스크립트가 꺼진 브라우저. 눌러도 아무 일 없는 손잡이(검색칸·분류 칩·화면 탭·돋보기)를 숨긴다(69차 165). */
+@custom-variant noscript (@media (scripting: none));
+
 /*
  * 색은 앱(lib/core/shared/theme/app_colors.dart)과 같은 값을 쓴다.
  * 예전 페이지가 쓰던 이름(brand-*, muted, border, background)은 새 값에 이어 둔다.
@@ -22,12 +30,21 @@
   --parrot: #4fbbf5;
   --navy: #1b5999;
   --highlight: #ef4444;
+  /* 체험 게임의 맞음·틀림(12-17, 246번). 앱 app_colors.dart success·successSoft·danger·dangerSoft(밝은·다크)를 따른다.
+     밝은 danger만 앱 #DC2626보다 한 칸 진하게 — 옅은 빨강(#FEF2F2) 위 글이 4.41로 4.5에 못 미쳤다. 전엔 두 모드 모두
+     #ef4444 + 밝은 분홍 바탕이라 밝은 모드 빨간 글이 3.5, 다크 모드엔 어두운 화면에 분홍 칸이 떴다.
+     --danger-fill은 흰 글을 얹는 빨강(다크의 #ef4444는 흰 글과 3.8)이라 두 모드 같게. */
+  --success: #15803d;
+  --success-soft: #ecfdf5;
+  --danger: #d32020;
+  --danger-soft: #fef2f2;
+  --danger-fill: #d32020;
   --border: rgba(17, 20, 24, 0.1);
   --radius: 1.25rem;
   --container: 72rem;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --background: #0d0f12;
     --foreground: #f2f4f6;
@@ -40,6 +57,10 @@
     --primary-soft: rgba(61, 139, 255, 0.14);
     --primary-fill: #2563eb;
     --primary-fill-pressed: #1d4ed8;
+    --success: #22c55e;
+    --success-soft: #0d2818;
+    --danger: #ef4444;
+    --danger-soft: #2d1515;
     --border: rgba(255, 255, 255, 0.1);
   }
 }
@@ -59,6 +80,11 @@
   --color-parrot: var(--parrot);
   --color-navy: var(--navy);
   --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-fill: var(--danger-fill);
   --color-border: var(--border);
 
   /* 예전 이름 */
@@ -68,7 +94,66 @@
   --color-muted: var(--surface);
   --color-muted-foreground: var(--text-2);
 
-  --font-sans: var(--font-plex), "Apple SD Gothic Neo", system-ui, sans-serif;
+  /* 띄어쓰기만 맡는 대체(아래)를 next/font 라틴 대체보다 앞에 둔다. 첫 이름은 next/font가 만든 Plex 이름 그대로. */
+  --font-sans: "IBM Plex Sans KR", "Plex KR Fallback Space", var(--font-plex), "Plex KR Fallback Apple", "Plex KR Fallback Noto",
+    "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+
+/*
+ * Plex 한글이 오기 전 대체 글꼴의 한글 폭을 Plex(글자당 0.892em)에 맞춘다. 폭이 다르면 폰 폭에서 줄 수가 바뀌어
+ * Plex가 온 순간 아래가 밀렸다(/privacy 375px 머리글 4줄→5줄, CLS 0.025). 한글·한자 문장부호 범위만 바꾼다 —
+ * 라틴 글자는 next/font가 만든 "IBM Plex Sans KR Fallback"이 먼저 맡는다.
+ * Apple SD Gothic Neo(맥·아이폰) 0.865em → 103.1%, Noto Sans KR·CJK KR(안드로이드) 0.92em → 97%.
+ * 맑은 고딕은 잴 수 없어 두지 않았다(없는 local()은 건너뛴다).
+ * 띄어쓰기는 Plex 0.236em, next/font 라틴 대체(Arial) 0.281em이라 한 줄에 띄어쓰기가 많으면 대체 쪽이 넓어 낱말이 넘어갔다
+ * (홈 첫 글 '앱'이 마지막 줄로 → 뒤 '.'가 21px 옆으로 밀림). Apple SD 띄어쓰기로 맞췄을 땐 그 글꼴이 줄 기준 높이(strut)가 되어
+ * 1280에서도 쪽마다 밀려 뺐다(116). 그래서 같은 Arial에 위아래 높이를 next/font 대체와 똑같이(실제 108.5%·41.5%) 두고
+ * 띄어쓰기 폭만 Plex에 맞춘다: 0.236/0.2778 → size-adjust 84.95%, 높이는 그만큼 키워 ascent 127.7%·descent 48.85%.
+ * 따옴표(“” Plex 0.475em·대체 0.33em, 「」 1em)는 크기만으로는 못 맞춰 둔다.
+ */
+@font-face {
+  font-family: "Plex KR Fallback Space";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 84.95%;
+  ascent-override: 127.7%;
+  descent-override: 48.85%;
+  line-gap-override: 0%;
+  unicode-range: U+0020, U+00A0;
+}
+@font-face {
+  font-family: "Plex KR Fallback Apple";
+  src: local("AppleSDGothicNeo-Regular"), local("Apple SD Gothic Neo Regular");
+  font-weight: 400;
+  size-adjust: 103.1%;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7A3, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "Plex KR Fallback Apple";
+  src: local("AppleSDGothicNeo-SemiBold"), local("Apple SD Gothic Neo SemiBold");
+  font-weight: 600;
+  size-adjust: 103.1%;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7A3, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "Plex KR Fallback Apple";
+  src: local("AppleSDGothicNeo-Bold"), local("Apple SD Gothic Neo Bold");
+  font-weight: 700 900;
+  size-adjust: 103.1%;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7A3, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "Plex KR Fallback Noto";
+  src: local("NotoSansCJKkr-Regular"), local("Noto Sans CJK KR Regular"), local("NotoSansKR-Regular"), local("Noto Sans KR Regular");
+  font-weight: 400 600;
+  size-adjust: 97%;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7A3, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "Plex KR Fallback Noto";
+  src: local("NotoSansCJKkr-Bold"), local("Noto Sans CJK KR Bold"), local("NotoSansKR-Bold"), local("Noto Sans KR Bold");
+  font-weight: 700 900;
+  size-adjust: 97%;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7A3, U+FF00-FFEF;
 }
 
 html {
@@ -176,6 +261,21 @@ summary::-webkit-details-marker {
   tr {
     break-inside: avoid;
   }
+  /* 제목이 장 끝에 혼자 남고 내용은 다음 장으로 가지 않게(방침 '2. 서비스 이용 과정에서 생성되는 정보', 331). */
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* 표 바로 앞 설명 줄도 표와 같은 장에(방침 제5조 '…국외로 이전됩니다.'만 장 끝에 남고 표는 다음 장, 331). */
+  p:has(+ div table) {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  /* 줄이 둘 이하인 짧은 표가 든 조는 통째로 한 장에(옛 방침 제5조: 위 규칙이 걸려도 한 줄 표만 다음 장으로 갔다, 334).
+     긴 표가 든 조는 그대로 줄 단위로 넘어간다. */
+  section:has(table):not(:has(tbody tr:nth-child(3))) {
+    break-inside: avoid;
+  }
   /* 색 바탕에 흰 글자인 곳(스토어 단추·추천 구독 칸·체험 칸). 인쇄 기본값(배경 그래픽 끔)이면 바탕만 빠지고
      흰 글자가 흐리게 남아 읽히지 않는다 — 이곳만 바탕색을 그대로 찍는다. */
   [data-pick],
@@ -193,6 +293,15 @@ summary::-webkit-details-marker {
   select,
   textarea {
     border: 1px solid ButtonBorder;
+  }
+  /* 체험 게임의 정답(초록)·오답(빨강)은 고대비에서 같은 색이 되어(답한 뒤 보기가 모두 잠김 색) 구분이 사라졌다 —
+     색 말고 테두리 모양으로: 정답은 굵은 실선, 틀린 것은 굵은 점선에 줄 긋기. */
+  [data-result="correct"] {
+    border: 3px solid CanvasText;
+  }
+  [data-result="wrong"] {
+    border: 3px dashed CanvasText;
+    text-decoration: line-through;
   }
   [aria-pressed="true"],
   [aria-selected="true"] {

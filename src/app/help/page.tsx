@@ -18,7 +18,7 @@ function DocCard({ d, big = false, eager = false }: { d: HelpDoc; big?: boolean;
       className="group flex h-full flex-col overflow-hidden rounded-3xl bg-surface transition-shadow forced-colors:border hover:shadow-[0_18px_40px_-24px_rgba(0,100,255,0.45)]"
     >
       <div className={`relative overflow-hidden bg-gradient-to-b from-primary-soft to-surface ${big ? "h-60" : "h-44"}`}>
-        <div className={`absolute top-6 -bottom-4 ${big ? "inset-x-[22%] lg:inset-x-[32%]" : "inset-x-[22%]"} overflow-hidden rounded-t-[1.6rem] border-[5px] border-b-0 border-[#0b0c0e] bg-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-1.5`}>
+        <div className={`absolute top-6 -bottom-4 ${big ? "inset-x-[22%] lg:inset-x-[32%]" : "inset-x-[22%]"} overflow-hidden rounded-t-[1.6rem] border-[5px] border-b-0 border-[#0b0c0e] bg-white dark:bg-[#d9d9d9] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-1.5`}>
           <Image
             src={c.image}
             alt=""
@@ -27,7 +27,8 @@ function DocCard({ d, big = false, eager = false }: { d: HelpDoc; big?: boolean;
             sizes={big ? "(min-width: 1024px) 184px, (min-width: 640px) calc(28vw - 32px), calc(56vw - 24px)" : "(min-width: 1024px) 128px, (min-width: 640px) calc(28vw - 32px), calc(56vw - 24px)"}
             loading={eager ? "eager" : "lazy"}
             fetchPriority={eager ? "high" : "auto"}
-            className="object-cover"
+            // 밝은 앱 캡처는 다크 화면에서 가장 밝은 면이라 조금 어둡게(인쇄는 그대로, 284). 다른 캡처 자리도 같은 값.
+            className="object-cover dark:brightness-[.85]"
             style={{ objectPosition: `center ${c.focus}` }}
           />
         </div>
@@ -80,7 +81,7 @@ export default function HelpIndex() {
 
         <p className="mt-16 text-sm text-text-2">
           찾는 안내가 없으면{" "}
-          <Link href="/support" className="font-semibold text-primary hover:underline">
+          <Link href="/support" className="font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary">
             자주 묻는 질문
           </Link>
         </p>

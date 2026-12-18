@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Article, LegalPage } from "@/components/legal";
+import { CONTACT_EMAIL, contactMailto } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "이용약관",
@@ -193,8 +194,8 @@ export default function TermsPage() {
           <li>운영자: Parrokit 운영자</li>
           <li>
             이메일:{" "}
-            <a className="text-brand-primary hover:underline" href="mailto:cnsqodla2056@gmail.com">
-              cnsqodla2056@gmail.com
+            <a className="text-brand-primary hover:underline" href={contactMailto()}>
+              {CONTACT_EMAIL}
             </a>
           </li>
         </ul>

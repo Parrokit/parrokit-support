@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
-import { CONTACT_EMAIL } from "./site";
+import Logo from "./Logo";
+import { CONTACT_EMAIL, contactMailto } from "./site";
 
 const columns = [
   {
@@ -20,7 +20,8 @@ const columns = [
   },
 ];
 
-const linkClass = "text-text-2 transition-colors hover:text-foreground";
+// 위아래 안쪽 여백만큼 바깥 여백을 빼서, 보이는 자리는 그대로 두고 누르는 곳만 24px 넘게 키운다(68차 162).
+const linkClass = "-my-1.5 inline-block py-1.5 text-text-2 transition-colors hover:text-foreground";
 
 export default function Footer() {
   return (
@@ -28,7 +29,7 @@ export default function Footer() {
       <div className="page-container grid grid-cols-2 gap-x-8 gap-y-12 pt-16 pb-14 sm:gap-x-12 lg:grid-cols-[1.6fr_1fr_1fr]">
         <div className="col-span-2 space-y-4 lg:col-span-1">
           <Link href="/" className="inline-flex items-center gap-3">
-            <Image src="/pa_logo.png" alt="" width={36} height={36} className="rounded-[10px]" />
+            <Logo size={36} className="rounded-[10px]" />
             <span className="text-lg font-bold">패로킷</span>
           </Link>
           <p className="max-w-xs text-sm leading-relaxed text-text-2">좋아하는 영상으로 하는 외국어 공부</p>
@@ -47,7 +48,7 @@ export default function Footer() {
               ))}
               {c.title === "고객지원" && (
                 <li>
-                  <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+                  <a href={contactMailto()} className={linkClass}>
                     {/* 좁은 폭에서는 @ 앞에서만 줄을 바꾼다 */}
                     {CONTACT_EMAIL.split("@")[0]}
                     <wbr />@{CONTACT_EMAIL.split("@")[1]}
@@ -63,10 +64,10 @@ export default function Footer() {
         <div className="page-container flex flex-col gap-3 py-6 text-xs text-text-3 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Parrokit. 운영자: Parrokit 운영자</p>
           <nav aria-label="정책" className="flex gap-5">
-            <Link href="/terms" className="transition-colors hover:text-foreground">
+            <Link href="/terms" className="-my-1 inline-block py-1 transition-colors hover:text-foreground">
               이용약관
             </Link>
-            <Link href="/privacy" className="font-semibold text-text-2 transition-colors hover:text-foreground">
+            <Link href="/privacy" className="-my-1 inline-block py-1 font-semibold text-text-2 transition-colors hover:text-foreground">
               개인정보처리방침
             </Link>
           </nav>

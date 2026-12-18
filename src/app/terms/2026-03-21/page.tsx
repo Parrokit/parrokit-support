@@ -1,6 +1,11 @@
 import { Article, LegalPage } from "@/components/legal";
 
-export const metadata = { title: "이용약관 (2026.03.21 이전 판)", robots: { index: false } };
+export const metadata = {
+  title: "이용약관 (이전 판 · 2026.03.21)",
+  // 설명을 두지 않으면 홈 설명을 물려받아, 이 주소를 공유하면 홈 소개가 뜬다(62차 150).
+  description: "패로킷(Parrokit) 서비스 이용약관 이전 판 (2026년 3월 21일 시행)",
+  robots: { index: false },
+};
 
 const versions = [
   { href: "/terms", label: "현행 · 2026.12.01" },
@@ -59,9 +64,9 @@ export default function TermsPageArchive() {
 
       <Article num="05" title="제5조 (사용자 콘텐츠 및 저작권 의무)">
         <div className="space-y-4 rounded-2xl bg-amber-50 p-6 dark:bg-amber-950/20">
-          <h3 className="text-lg font-black text-amber-700 dark:text-amber-500">주의: 영상 업로드 약관</h3>
-          <p className="text-sm font-medium">사용자가 자막 생성을 위해 앱 플랫폼에 업로드하는 모든 영상물(이하 “사용자 콘텐츠”)에 대한 저작권 기반 책임은 회원 본인에게 있습니다.</p>
-          <ul className="list-disc list-outside ml-4 mt-2 space-y-2 text-sm text-amber-900/70 dark:text-amber-200/60 font-medium">
+          <h3 className="text-lg font-bold text-amber-700 dark:text-amber-500">주의: 영상 업로드 약관</h3>
+          <p className="text-sm">사용자가 자막 생성을 위해 앱 플랫폼에 업로드하는 모든 영상물(이하 “사용자 콘텐츠”)에 대한 저작권 기반 책임은 회원 본인에게 있습니다.</p>
+          <ul className="list-disc list-outside ml-4 mt-2 space-y-2 text-sm text-amber-900/80 dark:text-amber-200/60">
             <li>타인의 저작권, 초상권, 상표권 등 지적재산권을 침해하는 내용의 영상 업로드는 금지됩니다.</li>
             <li>음란물, 폭력물, 불법 정보 등을 업로드하여 자동 변환을 시도할 경우 계정이 즉시 제한될 수 있습니다.</li>
             <li>회사는 자막 생성 처리를 위해서만 사용자 콘텐츠를 임시적으로 처리하며, 처리 완료 후 회사 서버에 영상 원본을 영구 보관하지 않습니다.</li>
