@@ -9,6 +9,7 @@ import TierScroller from "@/components/TierScroller";
 import Reveal from "@/components/Reveal";
 import { COMMUNITY_TABS, TabIcon } from "@/components/communityTabs";
 import JsonLd from "@/components/JsonLd";
+import { joinDot } from "@/components/joinDots";
 import { APP_STORE_URL, PLAY_STORE_URL, SITE_URL } from "@/components/site";
 
 // 검색 결과용: 사이트 이름(WebSite)과 앱 정보(MobileApplication). 앱은 무료, 구독은 앱 안에서.
@@ -189,18 +190,19 @@ export default function Home() {
       {/* 첫 화면 */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_80%_-10%,var(--primary-soft),transparent)]" />
+        {/* 가로 폰(높이 500 아래)은 제목·설명 글자와 칸 사이를 줄여 스토어 단추까지 첫 화면에 든다(457). */}
         {/* lg부터 위아래 여백을 줄이고 폰을 창 높이에 맞춰, 1024×768 같은 가로 태블릿·노트북에서도 첫 칸(QR·화면 고르기 단추)이 한 화면에 든다(321). */}
         <div className="page-container grid items-center gap-14 py-14 md:py-20 lg:py-12 short:py-8 lg:grid-cols-[1.1fr_1fr] print:gap-6 print:py-6">
-          <div className="space-y-7 print:space-y-5">
+          <div className="space-y-7 short:space-y-4 print:space-y-5">
             <p className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3.5 py-1.5 text-sm font-semibold text-primary">
               영어 · 일본어 · 중국어
             </p>
-            <h1 className="text-[2.5rem] leading-[1.2] sm:text-6xl sm:leading-[1.15] font-bold tracking-tight">
+            <h1 className="text-[2.5rem] leading-[1.2] sm:text-6xl sm:leading-[1.15] short:text-4xl short:leading-[1.15] font-bold tracking-tight">
               좋아하는 영상이
               <br />
               <span className="text-primary">외국어 교재</span>가 돼요
             </h1>
-            <p className="max-w-lg text-lg text-text-2">
+            <p className="max-w-lg text-lg text-text-2 short:text-base">
               영상에 AI 자막을 붙이고, 문장은 따라 말하며, 단어는 게임과 복습으로 익히는 외국어 학습 앱
               <strong className="text-foreground"> 패로킷</strong>.
             </p>
@@ -272,7 +274,7 @@ export default function Home() {
                             <path d="M5 12.5 10 17 19 7" />
                           </svg>
                         </span>
-                        <span>{p}</span>
+                        <span>{joinDot(p)}</span>
                       </li>
                     ))}
                   </ul>
@@ -306,19 +308,21 @@ export default function Home() {
               <span className="mt-6 inline-block font-semibold text-primary group-hover:translate-x-1 transition-transform">둘러보기 →</span>
             </Link>
             {/* 앵무새 자리: 폰 폭에선 글 아래(pb), sm부터 글 옆(pr). 앵무새 크기·옆 여백은 px로 둬서
-                글자를 크게 키워도 같이 커져 글 칸을 밀어내지 않는다. */}
-            <Link href="/try" data-print-color="" className="group relative overflow-hidden rounded-[2rem] bg-primary-fill p-8 pb-28 text-white sm:pb-8 sm:pr-[176px] print:break-inside-avoid">
+                글자를 크게 키워도 같이 커져 글 칸을 밀어내지 않는다.
+                768~1023(두 카드 나란히)은 카드가 344px라 옆 176px를 비우면 글 칸이 136px — 제목 두 줄·소개 세 줄로 꺾였다.
+                그 폭에선 폰처럼 글 아래로(글 칸 280px, 제목 한 줄·소개 두 줄, 카드 311→323px, 393). */}
+            <Link href="/try" data-print-color="" className="group relative overflow-hidden rounded-[2rem] bg-primary-fill p-8 pb-28 text-white sm:pb-8 sm:pr-[176px] md:max-lg:pb-28 md:max-lg:pr-8 print:break-inside-avoid">
               <Image
                 src="/parrot.webp"
                 alt=""
                 width={150}
                 height={158}
-                sizes="(min-width: 640px) 160px, 112px"
-                className="pointer-events-none absolute -bottom-6 -right-4 w-[112px] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-4deg] sm:w-[160px]"
+                sizes="(min-width: 1024px) 160px, (min-width: 768px) 112px, (min-width: 640px) 160px, 112px"
+                className="pointer-events-none absolute -bottom-6 -right-4 w-[112px] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-4deg] sm:w-[160px] md:max-lg:w-[112px]"
               />
               <p className="text-sm font-bold">체험</p>
               <h2 className="mt-3 text-2xl font-bold">앱 받기 전에 맛보기</h2>
-              <p className="mt-3">단어 게임과 따라 말하기를 여기서 바로 해 보세요.</p>
+              <p className="mt-3">{joinDot("단어 게임과 따라 말하기를 여기서 바로 해 보세요.")}</p>
               <span className="mt-6 inline-block font-semibold group-hover:translate-x-1 transition-transform">체험해 보기 →</span>
             </Link>
           </div>

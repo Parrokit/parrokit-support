@@ -12,6 +12,15 @@ export function contactMailto(body?: string) {
   return `mailto:${CONTACT_EMAIL}?${query.join("&")}`;
 }
 
+// /download(QR이 가리키는 주소)가 기기를 보고 고르는 곳(487 — route.ts에서 옮겨 단위 시험이 읽는다).
+// iPad Safari는 기본이 데스크톱형이라 'Macintosh'만 보내고 'Mobile'이 없다. 서버에선 맥과 못 가르니
+// Apple 기기는 모두 App Store로 보낸다(데스크톱 위 메뉴 '앱 받기'도 맥에서 App Store로 간다). 그 밖은 홈('/').
+export function storeUrlFor(userAgent: string) {
+  if (/iPhone|iPad|iPod|Macintosh/i.test(userAgent)) return APP_STORE_URL;
+  if (/Android/i.test(userAgent)) return PLAY_STORE_URL;
+  return "/";
+}
+
 export const NAV_LINKS = [
   { href: "/#features", label: "기능" },
   { href: "/help", label: "도움말" },

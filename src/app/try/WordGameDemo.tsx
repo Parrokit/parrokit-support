@@ -149,7 +149,9 @@ function Picker({ onPick, focusTitle }: { onPick: (g: GameId) => void; focusTitl
               </svg>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{g.title}</span>
-                <span className="mt-0.5 block text-sm text-text-2">{g.description}</span>
+                {/* 320에선 '단어 카드와 뜻 카드를 / 짝지어요.'처럼 끝 낱말 하나가 떨어졌다 — 두 줄짜리라 pretty로는 안 고쳐져 balance(470).
+                    balance만 두면 '단어 카드와 뜻 / 카드를'로 '뜻 카드'가 갈려, 두 카드 이름은 nbsp로 묶는다(글자는 그대로). */}
+                <span className="mt-0.5 block text-balance text-sm text-text-2">{g.description.replace(/(단어|뜻) 카드/g, "$1\u00a0카드")}</span>
               </span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-text-2">
                 <path d="m9 6 6 6-6 6" />
@@ -385,6 +387,7 @@ function ChoiceGame({ game, onExit }: { game: ChoiceId; onExit: () => void }) {
   return (
     <div>
       <GameHeader title={title} progress={`${index + 1} / ${questions.length}`} onExit={onExit} />
+      {/* 문제 칸(tabIndex -1, 역할 없음)과 바로 뒤 보기 칸의 순서를 .claude/qa/gamedom.mjs의 GRID가 쓴다(436) — 사이에 요소를 끼우면 도구가 보기를 못 찾는다. */}
       <div ref={questionBox} tabIndex={-1} className="rounded-2xl bg-background p-6 text-center focus-visible:rounded-2xl">
         {game === "listen" ? (
           <>
@@ -765,12 +768,14 @@ function TypingGame({ game, onExit }: { game: TypingId; onExit: () => void }) {
             placeholder={game === "typeMeaning" ? "뜻" : "단어"}
             // 앱처럼 입력칸은 한 줄을 다 쓰고 단추는 아랫줄(244번) — 전엔 '확인'과 한 줄이었고, 입력칸의 제 너비(20자 ≈ 229px)가
             // 최소 너비로 잡혀 320px에서 판이 40px 밀려 w-0을 줬었다(192번). 오른쪽은 첫 글자 단추 자리.
-            className={`w-full rounded-2xl border py-3.5 pl-4 text-lg font-semibold outline-none ${(checked === null && hint) || checked !== null ? "pr-14" : "pr-4"} ${
+            // 초점 링은 틈 없이 테두리에 붙여 한 줄로(413) — 틈을 두면 1px 테두리와 2px 링이 겹줄로 보였고, 매긴 뒤엔(초점이 칸에 남는다)
+            // 빨강·초록 테두리 밖에 파란 링이 둘렸다. 링 색도 그때의 테두리 색을 따른다. 매긴 칸은 읽기 전용이라 깜빡이는 커서를 감춘다.
+            className={`w-full rounded-2xl border py-3.5 pl-4 text-lg font-semibold focus-visible:outline-offset-0 ${(checked === null && hint) || checked !== null ? "pr-14" : "pr-4"} ${
               checked === null
-                ? "border-transparent bg-background focus:border-primary"
+                ? "border-transparent bg-background focus:border-primary contrast-more:not-focus:border-border"
                 : checked
-                  ? "border-success bg-success-soft"
-                  : "border-danger bg-danger-soft"
+                  ? "border-success bg-success-soft caret-transparent outline-success"
+                  : "border-danger bg-danger-soft caret-transparent outline-danger"
             }`}
           />
           {/* 매긴 뒤엔 전구 자리에 앱 suffixIcon처럼 ✓·✗(248번). 맞음·틀림 말은 아래 알림 칸이 한다. */}
@@ -989,7 +994,7 @@ function MatchGame({ onExit }: { onExit: () => void }) {
                 lang={isWord ? "en" : undefined}
                 onClick={() => tap(c)}
                 disabled={isMatched}
-                // 고른 카드는 파란 테두리로만 보였다 — 화면 읽기에도 '눌림'으로 알린다.
+                // 고른 카드는 파란 테두리로만 보였다 — 화면 읽기에도 '눌림'으로 알린다. .claude/qa/gamedom.mjs가 이 속성으로 카드 칸을 찾는다(436).
                 aria-pressed={isSelected}
                 data-result={isWrong ? "wrong" : undefined}
                 // 짝을 맞추면 초점이 남은 첫 카드로 옮겨져 위 'n / 6' 알림이 끊길 수 있다 — 한 쌍이라도 맞춘 뒤엔

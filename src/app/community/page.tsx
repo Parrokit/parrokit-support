@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function CommunityPage() {
   return (
-    <div className="page-container py-14 sm:py-20">
+    <div className="page-container py-14 sm:py-20 short:py-6">
       <div className="mx-auto max-w-5xl">
         <div className="grid items-center gap-12 md:grid-cols-[1fr_300px]">
           <div>
@@ -40,10 +40,15 @@ export default function CommunityPage() {
           </div>
         </div>
 
-        <ul className="mt-20 grid gap-4 sm:grid-cols-2">
+        {/* 두 칸은 768부터 — 640~767은 카드가 좁고 아이콘이 옆을 차지해 글 칸이 156px, '질문' 카드가 일곱 줄로 꺾였다.
+            한 줄에 하나면 글 칸 452px·두 줄 이내, 목록 높이는 493→526px로 비슷(394).
+            360 아래(320 폰)는 아이콘(56px)과 사이(20px)가 옆을 먹어 글 칸이 다시 156px, '질문'이 일곱 줄 — 아이콘을 제목 위로 올려
+            글 칸을 카드 폭(232px)만큼(472). 폰 폭(<640)은 아이콘 56→44px·사이 20→16px로 375 글 칸 211→227px — '질문' 5→4줄,
+            '투표' 2→1줄, 목록 685→632px(477; 아이콘을 위로 올리면 줄은 더 줄지만 목록이 878px로 길어졌다). */}
+        <ul className="mt-20 grid gap-4 md:grid-cols-2">
           {tabs.map((t) => (
-            <li key={t.name} className="flex gap-5 rounded-3xl bg-surface p-6 forced-colors:border">
-              <TabIcon tab={t} className="h-14 w-14" size={26} />
+            <li key={t.name} className="flex gap-4 sm:gap-5 max-[359px]:flex-col max-[359px]:gap-3 rounded-3xl bg-surface p-6 forced-colors:border">
+              <TabIcon tab={t} className="h-11 w-11 sm:h-14 sm:w-14 max-sm:[&>svg]:size-[22px]" size={26} />
               <div>
                 <h2 className="text-lg font-bold">{t.name}</h2>
                 <p className="mt-1 text-text-2">{t.body}</p>

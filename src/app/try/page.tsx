@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function TryPage() {
   return (
-    <div className="page-container py-14 sm:py-20">
+    <div className="page-container py-14 sm:py-20 short:py-6">
       <div className="mx-auto max-w-5xl">
         <div className="max-w-2xl">
           <p className="text-sm font-bold text-primary">체험</p>
@@ -22,7 +22,8 @@ export default function TryPage() {
           <p className="mt-3 text-text-2">앱의 단어 게임과 따라 말하기를 여기서 해 볼 수 있어요.</p>
         </div>
 
-        <div className="mt-14 grid gap-14 lg:grid-cols-2 lg:gap-10">
+        <div className="mt-14 grid gap-14 md:grid-cols-2 md:gap-6 lg:gap-10">
+          {/* aria-labelledby="try-games"는 .claude/qa/gamedom.mjs가 체험 게임 구역을 찾는 고리다(436) — 바꾸면 도구 여덟이 같이 고친다. */}
           <section aria-labelledby="try-games">
             <h2 id="try-games" className="text-center text-xl font-bold print:break-after-avoid">
               단어 게임

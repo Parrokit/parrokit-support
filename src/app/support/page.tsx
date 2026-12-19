@@ -38,7 +38,7 @@ const helpLinks = Object.fromEntries(
 
 export default function SupportPage() {
   return (
-    <div className="page-container py-14 sm:py-20">
+    <div className="page-container py-14 sm:py-20 short:py-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* xl부터 두 칸(12-17, 296번): FAQ 칸은 폭(48rem) 그대로 왼쪽에 붙여 제목이 머리글 로고 줄과 맞고, 비던 오른쪽에
           '답을 못 찾았나요?'가 붙어 따라온다. 그보다 좁으면(1024에선 FAQ 칸이 640px로 줄어 답이 더 꺾였다) 전처럼 가운데 한 칸에 문의가 맨 아래. */}
@@ -58,8 +58,10 @@ export default function SupportPage() {
 
         <section className="mt-16 rounded-3xl bg-surface p-8 forced-colors:border xl:sticky xl:top-24 xl:mt-0 xl:p-6">
           <h2 className="text-xl font-bold">답을 못 찾았나요?</h2>
-          <p className="mt-2 text-text-2">
-            메일로 물어봐 주세요. 앱의 더보기 화면 캡처와 쓰는 <span className="break-keep sm:whitespace-nowrap">기기(아이폰/안드로이드)를</span> 함께 적어 주시면 더 빨리 도와드릴 수 있어요.
+          {/* '기기(아이폰/안드로이드)를'은 잇기표(U+2060)로 한 덩어리 — 375에서 '…안드로이드) / 를'로 조사가 줄 첫머리에 떨어졌다.
+              nowrap과 달리 안 들어가면(큰 글자) 몸의 overflow-wrap:anywhere로 꺾여 넘치지 않는다. 두 줄 넘으니 고르게(369). */}
+          <p className="mt-2 text-balance text-text-2">
+            메일로 물어봐 주세요. 앱의 더보기 화면 캡처와 쓰는 {"기기\u2060(아이폰/\u2060안드로이드)\u2060를"} 함께 적어 주시면 더 빨리 도와드릴 수 있어요.
           </p>
           {/* 메일 본문에 빈 칸 틀을 미리 채운다(12-16, 227번) — 위 글이 기기를 적어 달라고 하는데 빈 메일로 오면 다시 물어야 했다.
               앱 버전은 더보기 > '앱 정보' 오른쪽에 보인다(앱 info_section.dart). 줄바꿈은 RFC 6068대로 %0D%0A. */}

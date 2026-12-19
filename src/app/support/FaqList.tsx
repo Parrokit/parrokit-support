@@ -143,7 +143,8 @@ export default function FaqList({ helpLinks = {} }: { helpLinks?: HelpLinks }) {
     if (typed === null && picked === null) return;
     const t = setTimeout(() => {
       const url = new URL(window.location.href);
-      const q = query.trim();
+      // 답에서 복사한 검색어엔 경로 단계 안 nbsp(452)·'·' 앞 잇기표가 섞여 와 주소가 'Google%C2%A0Play'가 됐다 — 찾는 건 같으니 주소엔 맨 빈칸으로(454).
+      const q = query.replace(INVISIBLE, "").replace(/\u00a0/g, " ").trim();
       if (q) url.searchParams.set("q", q);
       else url.searchParams.delete("q");
       if (category !== ALL) url.searchParams.set("c", category);
@@ -226,8 +227,14 @@ export default function FaqList({ helpLinks = {} }: { helpLinks?: HelpLinks }) {
       item.scrollIntoView({ block: "start" });
     };
     openFromHash();
+    // 주소의 ?q·?c는 하이드레이션 다음 그림에서야 목록을 거른다. 그 전에 29개 목록 기준으로 내려가 있어서, 걸러져 쪽이 짧아지면
+    // 질문이 화면 위로 지나가 있었다(375 '?q=환불#refund'에서 질문 위치 -333px, 439). 437이 이런 주소를 만들기 시작해 두 그림 뒤 한 번 더.
+    const raf = requestAnimationFrame(() => requestAnimationFrame(openFromHash));
     window.addEventListener("hashchange", openFromHash);
-    return () => window.removeEventListener("hashchange", openFromHash);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("hashchange", openFromHash);
+    };
   }, []);
 
   return (
@@ -243,16 +250,30 @@ export default function FaqList({ helpLinks = {} }: { helpLinks?: HelpLinks }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="예: 환불, 비밀번호, 자막"
-          className="w-full rounded-2xl bg-surface py-4 pl-12 pr-4 text-base outline-none ring-primary/40 transition-shadow focus:bg-background focus:ring-2"
+          // 초점은 전역 링 하나를 칸 가장자리에 붙여(414, 체험 쓰기 게임 칸 413과 같은 짜임) — 전엔 옅은 ring-2 바깥에 2px 틈 링이 붙어 두 톤 4px 띠였다.
+          className="w-full rounded-2xl bg-surface py-4 pl-12 pr-4 text-base focus:bg-background focus-visible:outline-offset-0 contrast-more:border contrast-more:border-border"
         />
       </label>
 
       {/* 분류 칩은 한 줄로 두고 넘치면 옆으로 민다. 줄바꿈을 허용하면 글꼴이 늦게 바뀔 때 1줄↔2줄이 되어
           아래 목록 전체가 40px 밀렸다(CLS 0.17). 위아래 py는 포커스 테두리가 잘리지 않게 둔 여유. */}
+      {/* 도구 막대(toolbar): Tab 정류장은 지금 고른 칩 하나, 칩 사이는 ←→·Home·End(407). 칩 여덟이 Tab 정류장 여덟이라
+          질문까지 Tab 열 번이었다 → 세 번. 고르기는 전처럼 Enter·Space(누름 단추 aria-pressed 그대로), 잠긴 칩은 건너뛴다. */}
       <div
         ref={chipRow}
-        role="group"
+        role="toolbar"
         aria-label="분류"
+        onKeyDown={(e) => {
+          const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (!keys.includes(e.key) || !chipRow.current) return;
+          const chips = [...chipRow.current.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+          const at = chips.indexOf(document.activeElement as HTMLButtonElement);
+          if (at < 0) return;
+          e.preventDefault();
+          const next =
+            e.key === "Home" ? 0 : e.key === "End" ? chips.length - 1 : (at + (e.key === "ArrowRight" ? 1 : -1) + chips.length) % chips.length;
+          chips[next].focus();
+        }}
         // scroll-px-10: 키보드로 옮겨 간 칩이 흐린 끝(40px)에 서지 않게. 고대비에서는 흐림 없이.
         className={`-mx-5 -mb-1.5 mt-2.5 flex scroll-px-10 gap-2 overflow-x-auto px-5 py-1.5 noscript:hidden [scrollbar-width:none] sm:-mx-1.5 sm:px-1.5 [&::-webkit-scrollbar]:hidden forced-colors:[mask-image:none] print:hidden ${fade}`}
       >
@@ -263,6 +284,7 @@ export default function FaqList({ helpLinks = {} }: { helpLinks?: HelpLinks }) {
             // Tab으로 온 칩도 흐린 끝에 서지 않게(브라우저의 초점 스크롤은 scroll-padding을 안 지킬 때가 있다).
             onFocus={(e) => keepChipInView(e.currentTarget)}
             aria-pressed={category === c}
+            tabIndex={category === c ? 0 : -1}
             // 검색 결과가 0인 분류는 눌러도 빈 목록이라 잠근다(지금 고른 것은 그대로 둔다).
             disabled={category !== c && !counts[c]}
             className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-[color,background-color,opacity] disabled:cursor-default disabled:opacity-45 ${
@@ -285,7 +307,20 @@ export default function FaqList({ helpLinks = {} }: { helpLinks?: HelpLinks }) {
               className="group rounded-2xl px-5 transition-colors hover:bg-surface/70 open:bg-surface print:px-0"
               open={items.length <= 2}
             >
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 print:pb-1.5 print:pt-3">
+              {/* 질문을 직접 열면 주소 끝에 #id를 붙인다(437) — 주소창을 그대로 복사하면 그 질문이 열린 채로 간다(답장 메일에 붙이기).
+                  닫으면 뗀다. replaceState라 뒤로 가기 기록은 안 쌓이고 쪽도 안 뛴다. 검색 결과 둘 이하일 때 저절로 열린 것은 클릭이 아니라 건드리지 않는다. */}
+              <summary
+                onClick={(e) => {
+                  const opening = !(e.currentTarget.parentElement as HTMLDetailsElement).open;
+                  const url = new URL(window.location.href);
+                  if (opening) url.hash = f.id;
+                  else if (url.hash === `#${f.id}`) url.hash = "";
+                  try {
+                    window.history.replaceState(null, "", url);
+                  } catch {}
+                }}
+                className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 print:pb-1.5 print:pt-3"
+              >
                 <span>
                   {category === ALL ? <span className="mr-2 text-xs font-bold text-primary">{f.category}</span> : null}
                   <span className="font-semibold">
@@ -326,26 +361,19 @@ export default function FaqList({ helpLinks = {} }: { helpLinks?: HelpLinks }) {
           </li>
         ))}
       </ul>
+      {/* 빈 결과엔 '검색 지우기'만 — '도움말 보기' 단추는 바로 위 소개 줄의 '도움말' 링크와 같은 길을 한 화면에 두 번 냈다(386). */}
       {items.length === 0 ? (
         <div className="rounded-3xl bg-surface px-6 py-12 text-center">
           <p className="font-semibold">찾는 질문이 없어요</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <button
-              onClick={() => {
-                setQuery("");
-                setCategory(ALL);
-              }}
-              className="rounded-full bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-primary-soft hover:text-primary"
-            >
-              검색 지우기
-            </button>
-            <Link
-              href="/help"
-              className="rounded-full bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-primary-soft hover:text-primary"
-            >
-              도움말 보기
-            </Link>
-          </div>
+          <button
+            onClick={() => {
+              setQuery("");
+              setCategory(ALL);
+            }}
+            className="mt-5 rounded-full bg-background px-4 py-2 text-sm font-semibold transition-colors hover:bg-primary-soft hover:text-primary"
+          >
+            검색 지우기
+          </button>
         </div>
       ) : null}
     </div>

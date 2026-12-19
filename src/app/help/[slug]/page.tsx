@@ -71,7 +71,7 @@ export default async function HelpDocPage({ params }: { params: Promise<{ slug: 
 
         {/* 폰·태블릿용 단계 목록(데스크톱은 오른쪽 StepToc). 약관의 '목차'와 같은 접는 칸.
             번호는 단계 동그라미와 같은 꽉 찬 파랑·흰 글 — 옅은 파랑 위 파랑 글은 다크에서 4.39:1이었다(320). */}
-        <details className="mt-8 rounded-2xl bg-surface px-5 lg:hidden print:hidden">
+        <details className="mt-8 rounded-2xl bg-surface px-5 forced-colors:border lg:hidden print:hidden">
           <summary className="cursor-pointer py-3.5 text-sm font-semibold">목차</summary>
           <ol className="space-y-1 pb-4 text-sm text-text-2">
             {doc.steps.map((s, i) => (
@@ -120,7 +120,8 @@ export default async function HelpDocPage({ params }: { params: Promise<{ slug: 
         </div>
 
         {doc.tips?.length ? (
-          <section className="mt-16 rounded-3xl bg-surface p-8 lg:mr-[268px] print:mr-0 print:mt-8 print:break-inside-avoid">
+          // 폰에선 안쪽 여백 24px — 32px이면 320에서 구독 표(팁 안)가 칸(198px)보다 8px 넓어 옆으로 밀렸다(360). 인쇄(A4)는 sm 이상이라 그대로.
+          <section className="mt-16 rounded-3xl bg-surface p-6 forced-colors:border sm:p-8 lg:mr-[268px] print:mr-0 print:mt-8 print:break-inside-avoid">
             <h2 className="text-lg font-bold">알아 두면 좋아요</h2>
             <ul className="mt-4 space-y-3 text-text-2">
               {groupTierLines(doc.tips).map((t) =>
@@ -143,7 +144,7 @@ export default async function HelpDocPage({ params }: { params: Promise<{ slug: 
 
         <nav aria-label="다른 안내" className="mt-14 grid gap-3 sm:grid-cols-2 lg:mr-[268px] print:hidden">
           {prev ? (
-            <Link href={`/help/${prev.slug}`} className="group flex items-center gap-4 rounded-2xl bg-surface p-4 transition-colors hover:bg-primary-soft">
+            <Link href={`/help/${prev.slug}`} className="group flex items-center gap-4 rounded-2xl bg-surface p-4 transition-colors hover:bg-primary-soft forced-colors:border">
               <Thumb doc={prev} />
               <span className="min-w-0">
                 <span className="text-xs font-semibold text-text-3">이전</span>
@@ -156,7 +157,7 @@ export default async function HelpDocPage({ params }: { params: Promise<{ slug: 
           {next ? (
             <Link
               href={`/help/${next.slug}`}
-              className="group flex items-center justify-end gap-4 rounded-2xl bg-surface p-4 text-right transition-colors hover:bg-primary-soft"
+              className="group flex items-center justify-end gap-4 rounded-2xl bg-surface p-4 text-right transition-colors hover:bg-primary-soft forced-colors:border"
             >
               <span className="min-w-0">
                 <span className="text-xs font-semibold text-text-3">다음</span>

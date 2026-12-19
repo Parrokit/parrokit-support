@@ -10,7 +10,7 @@ export const SCREENS: PhoneScreen[] = [
   // '영상에서 모은'을 뺐다(12-16, 220번): 앱은 문장을 직접 추가할 수도 있고, 이 캡처의 문장도 직접 넣은 것이다(199번과 같은 까닭).
   { src: "/screens/sentences.webp", label: "문장", caption: "모은 문장을 단계별로 익혀요" },
   { src: "/screens/words.webp", label: "단어", caption: "내 단어와 7가지 단어 게임, 잊을 때쯤 복습까지" },
-  { src: "/screens/shorts.webp", label: "쇼츠", caption: "자막·발음·번역을 붙인 내 영상을 넘겨 보며 연습해요" },
+  { src: "/screens/shorts.webp", label: "쇼츠", caption: "자막·발음·번역을 붙인 내\u00a0영상을 넘겨 보며 연습해요" },
 ];
 
 const INTERVAL = 3800;
@@ -129,8 +129,9 @@ export default function PhoneSimulator() {
         ))}
       </div>
       {/* 저절로 넘어갈 때마다 읽어 주면 시끄러워서, 사람이 고르거나 멈췄을 때만 알린다. */}
-      {/* 칸 너비를 고정한다. 글 길이에 맞춰 줄면(290→213px) 자동 넘김 때 칸이 옆으로 움직여 CLS로 잡혔다(71차 168). */}
-      <p aria-live={paused || reduceMotion ? "polite" : "off"} className="min-h-[2.75rem] w-full max-w-[290px] text-center text-sm text-text-2">
+      {/* 칸 너비를 고정한다. 글 길이에 맞춰 줄면(290→213px) 자동 넘김 때 칸이 옆으로 움직여 CLS로 잡혔다(71차 168).
+          두 줄이면 고르게 나눈다(text-balance) — 안 그러면 둘째 줄에 '나와요'·'연습해요' 하나만 남았다(356). 칸 너비는 그대로. */}
+      <p aria-live={paused || reduceMotion ? "polite" : "off"} className="min-h-[2.75rem] w-full max-w-[290px] text-center text-sm text-balance text-text-2">
         {screen.caption}
       </p>
     </div>

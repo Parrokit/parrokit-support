@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { coverOf, orderedDocs, type HelpDoc } from "./docs";
+import { joinDot } from "@/components/joinDots";
 
 export const metadata: Metadata = {
   title: "도움말",
@@ -15,10 +16,12 @@ function DocCard({ d, big = false, eager = false }: { d: HelpDoc; big?: boolean;
   return (
     <Link
       href={`/help/${d.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl bg-surface transition-shadow forced-colors:border hover:shadow-[0_18px_40px_-24px_rgba(0,100,255,0.45)]"
+      // 가로 폰(높이 500 아래·sm 이상)은 큰 카드를 그림 왼쪽·글 오른쪽으로 — 세로로 두면 그림(240px)이 첫 화면을 다 먹어 카드 제목이
+      // 화면 밖이었다(466). 그림 칸은 글 높이만큼 늘어나고(안의 폰은 absolute라 그대로).
+      className={`group flex h-full flex-col ${big ? "short:sm:flex-row" : ""} overflow-hidden rounded-3xl bg-surface transition-shadow forced-colors:border hover:shadow-[0_18px_40px_-24px_rgba(0,100,255,0.45)]`}
     >
-      <div className={`relative overflow-hidden bg-gradient-to-b from-primary-soft to-surface ${big ? "h-60" : "h-44"}`}>
-        <div className={`absolute top-6 -bottom-4 ${big ? "inset-x-[22%] lg:inset-x-[32%]" : "inset-x-[22%]"} overflow-hidden rounded-t-[1.6rem] border-[5px] border-b-0 border-[#0b0c0e] bg-white dark:bg-[#d9d9d9] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-1.5`}>
+      <div className={`relative overflow-hidden bg-gradient-to-b from-primary-soft to-surface ${big ? "h-60 short:sm:h-auto short:sm:w-2/5 short:sm:shrink-0" : "h-44"}`}>
+        <div className={`absolute top-6 -bottom-4 ${big ? "inset-x-[22%] lg:inset-x-[32%] short:sm:inset-x-[18%]" : "inset-x-[22%]"} overflow-hidden rounded-t-[1.6rem] border-[5px] border-b-0 border-[#0b0c0e] bg-white dark:bg-[#d9d9d9] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-1.5`}>
           <Image
             src={c.image}
             alt=""
@@ -37,7 +40,7 @@ function DocCard({ d, big = false, eager = false }: { d: HelpDoc; big?: boolean;
         <p className="text-xs font-semibold text-primary">{d.group}</p>
         {/* 화면 읽기의 '제목으로 이동'으로 문서를 훑을 수 있게 제목으로(모양은 그대로). */}
         <h2 className="mt-1 font-bold">{d.title}</h2>
-        <p className="mt-1 text-sm text-text-2">{d.summary}</p>
+        <p className="mt-1 text-sm text-text-2">{joinDot(d.summary)}</p>
         <p className="mt-auto flex items-center justify-between pt-4 text-xs font-semibold text-text-3">
           <span>{d.steps.length}단계</span>
           <span aria-hidden className="text-primary transition-transform group-hover:translate-x-1">
@@ -55,7 +58,7 @@ export default function HelpIndex() {
   const featured = ordered.filter((d) => d.group === "시작하기");
   const rest = ordered.filter((d) => d.group !== "시작하기");
   return (
-    <div className="page-container py-14 sm:py-20">
+    <div className="page-container py-14 sm:py-20 short:py-6">
       <div className="mx-auto max-w-5xl">
         <p className="text-sm font-bold text-primary">도움말</p>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">화면을 따라 해 보세요</h1>
@@ -64,7 +67,7 @@ export default function HelpIndex() {
           누를 곳
         </p>
 
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-12 short:mt-6 grid gap-4 sm:grid-cols-2">
           {featured.map((d) => (
             <li key={d.slug}>
               <DocCard d={d} big eager />

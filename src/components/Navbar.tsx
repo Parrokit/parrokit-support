@@ -62,7 +62,7 @@ export default function Navbar({ qr }: { qr?: ReactNode }) {
 
   return (
     <header
-      className={`sticky top-0 z-50 bg-background/85 print:hidden backdrop-blur-md transition-shadow duration-300 ${
+      className={`sticky top-0 z-50 bg-background/85 print:hidden backdrop-blur-md opaque:bg-background opaque:backdrop-blur-none transition-shadow duration-300 ${
         scrolled ? "shadow-[0_1px_0_rgba(17,20,24,0.06),0_8px_24px_-16px_rgba(17,20,24,0.25)]" : ""
       }`}
     >
@@ -117,13 +117,14 @@ export default function Navbar({ qr }: { qr?: ReactNode }) {
           </summary>
           {/* 지금 페이지 링크를 누르면 주소가 안 바뀌어 위 pathname 효과로는 안 닫혀서, 링크를 누르면 바로 닫는다. */}
           {/* 위 막대에 붙은 칸이라 쪽을 내려도 같이 안 내려간다. 낮은 화면(400% 확대 320×256 등)에선 칸을 줄이고, 그래도 넘치면 칸 안에서 내린다(67차 160). */}
-          {/* 폭은 rem(14rem)이라 기본 글자를 키우면 같이 넓어진다 — 320 폭·24px에선 336px로 화면 왼쪽이 잘려 화면 폭 − 2.5rem을 넘지 않게(339). */}
+          {/* 폭은 rem(14rem)이라 기본 글자를 키우면 같이 넓어진다 — 320 폭·24px에선 336px로 화면 왼쪽이 잘려 화면 폭 − 2.5rem을 넘지 않게(339).
+              다크에선 판 바탕이 쪽 바탕과 같고 검은 그림자가 안 보여, 뒤 제목과 섞여 떠 보였다 — 얇은 테두리(ring)를 둔다(371). */}
           <nav
             aria-label="주 메뉴"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("a") && menu.current) menu.current.open = false;
             }}
-            className="absolute right-0 top-12 max-h-[calc(100svh-4rem)] w-56 max-w-[calc(100vw-2.5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-background p-2 shadow-xl"
+            className="absolute right-0 top-12 max-h-[calc(100svh-4rem)] w-56 max-w-[calc(100vw-2.5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-background p-2 shadow-xl ring-1 ring-border forced-colors:border"
           >
             {NAV_LINKS.map((l) => {
               const active = isActive(pathname, l.href);

@@ -45,13 +45,26 @@ export const viewport: Viewport = {
   ],
 };
 
+const APP_MODE =
+  "try{if(/[?&]app=1(&|$)/.test(location.search))sessionStorage.setItem('pk-app','1');if(sessionStorage.getItem('pk-app')==='1')document.documentElement.setAttribute('data-app','')}catch(e){}" +
+  // 443 — 처음 # 이동은 바로, 그 뒤 누르기는 부드럽게(globals.css html[data-ready]). 0.3초는 브라우저의 load 때 # 다시 맞추기와 FAQ의 두 그림 뒤 재이동(439)을 지나서.
+  "addEventListener('load',function(){setTimeout(function(){document.documentElement.setAttribute('data-ready','')},300)});";
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${plex.variable} h-full antialiased`}>
+    // data-app은 아래 머리 글이 그리기 전에 붙인다(앱 안 웹뷰 표시, 349) — 서버 HTML엔 없으니 html의 속성 차이는 무시한다.
+    // data-scroll-behavior="smooth"는 Next에 '쪽을 옮길 때만 부드러운 스크롤을 잠깐 끄라'는 표시(448·449) — 없으면 Link로 옮길 때 새 쪽이
+    // 앞 쪽 높이(5349px)에서 맨 위로, 또는 #step-6까지 0.7~1.5초 미끄러졌다. 같은 쪽 안 # 누르기(목차)는 Next가 안 건드려 그대로 부드럽다.
+    <html lang="ko" className={`${plex.variable} h-full antialiased`} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* 앱이 약관·방침을 앱 안 웹뷰로 열 때 주소 끝에 ?app=1을 붙이면, 앱 제목줄과 겹치는 사이트 머리글·바닥글·판 목록을 숨긴다
+            (globals.css html[data-app]). 그 창에서 다른 쪽으로 옮겨도 유지되게 sessionStorage에 남긴다. */}
+        <script dangerouslySetInnerHTML={{ __html: APP_MODE }} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-white">
           본문으로 건너뛰기

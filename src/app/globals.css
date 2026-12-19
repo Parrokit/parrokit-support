@@ -7,6 +7,8 @@
 @custom-variant short (@media screen and (max-height: 500px));
 /* 자바스크립트가 꺼진 브라우저. 눌러도 아무 일 없는 손잡이(검색칸·분류 칩·화면 탭·돋보기)를 숨긴다(69차 165). */
 @custom-variant noscript (@media (scripting: none));
+/* 맥·iOS '투명도 줄이기'. 뒤 글이 비치는 판(머리글·크게 보기 창 뒤판·그 위 단추)을 불투명으로(191차 416). */
+@custom-variant opaque (@media (prefers-reduced-transparency: reduce));
 
 /*
  * 색은 앱(lib/core/shared/theme/app_colors.dart)과 같은 값을 쓴다.
@@ -44,6 +46,17 @@
   --container: 72rem;
 }
 
+/* 맥·iOS·윈도 '대비 높이기'(191차 417). 판 가장자리 줄(10% 투명)과 옅은 글을 진하게 — 글자 수·자리는 그대로.
+   테두리는 3:1(밝음 흰 바탕 위 45% ≈ 3.3, 다크 40% ≈ 3.6), 옅은 글은 한 칸씩 진하게(text-3 → 옛 text-2쯤).
+   다크 쪽 값은 아래 다크 블록 뒤에 — 여기 값이 다크를 덮지 않게 순서로 가른다. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-2: #3d444d;
+    --text-3: #4d5560;
+    --border: rgba(17, 20, 24, 0.45);
+  }
+}
+
 @media screen and (prefers-color-scheme: dark) {
   :root {
     --background: #0d0f12;
@@ -62,6 +75,23 @@
     --danger: #ef4444;
     --danger-soft: #2d1515;
     --border: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --text-2: #c9d0d8;
+    --text-3: #a7b0bb;
+    --border: rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* 대비 높이기에선 바탕색 차이(흰 바탕 위 #f7f8fa 등, 1.05:1)로만 가르던 판에 가장자리 줄을 그린다. 어느 판인지는
+   고대비(forced-colors)에서 줄이 필요하다고 이미 표시한 것(`forced-colors:border`)을 그대로 쓴다 — 목록을 두 벌 두지 않으려고.
+   꽉 찬 파랑·검정 단추와 폰 틀(검정, 폰 폭에선 틀이 없어 네모 줄만 화면 양옆에 그어졌다)은 바탕만으로 또렷해 뺀다. */
+@media (prefers-contrast: more) {
+  .forced-colors\:border:not([class*="bg-primary-fill"], [class*="bg-foreground"], [class*="bg-[#0b0c0e]"]) {
+    border: 1px solid var(--border);
   }
 }
 
@@ -156,8 +186,12 @@
   unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7A3, U+FF00-FFEF;
 }
 
-html {
+/* 부드러운 스크롤은 쪽을 다 읽은 뒤부터(443) — 처음 들어온 # 주소(/privacy#a09 등)까지 미끄러지면 375에서 5500px를 2초 넘게
+   내려갔다. layout.tsx의 머리 글이 load 0.3초 뒤 data-ready를 붙인다. 목차·# 링크 누르기는 그대로 부드럽게. */
+html[data-ready] {
   scroll-behavior: smooth;
+}
+html {
   /* 위 고정 메뉴(64px) 밑으로 숨지 않게. 키보드로 위로 올라갈 때(Shift+Tab) 포커스가 메뉴 뒤에 가려지던 것 — 주소 #이동도 이 값을 쓴다. */
   scroll-padding-top: 4.5rem;
 }
@@ -172,6 +206,19 @@ body {
   /* keep-all은 낱말 중간을 끊지 않아, 글자를 크게 키운 폰에서 긴 낱말('자유·추천해요·꿀팁·일상')·메일 주소가
      칸 밖으로 나갔다. 안 들어갈 때만 낱말 안에서 끊게 한다(최소 폭 계산에도 들어가 flex·grid 칸이 줄어든다). */
   overflow-wrap: anywhere;
+  /* 마지막 줄에 '있어요.'·'넣어요.' 하나만 남지 않게 줄 끝을 고른다(358, 357 도구로 375 71곳·1280 23곳).
+     물려받는 값이라 모든 글에 닿고, text-balance를 단 곳은 그쪽이 이긴다. 지원 안 하는 브라우저는 그대로. */
+  text-wrap: pretty;
+}
+
+/* 제목은 두 줄이면 고르게(368): 375에서 '무료로 시작하고, 더 / 필요하면 구독' → '무료로 시작하고, / 더 필요하면 구독',
+   방침 3·10조 제목도. 바뀌는 건 그 셋뿐(1280은 0). 줄 바꿈 여부(text-wrap-mode)는 안 건드리게 -style만, base 층이라 유틸리티가 이긴다. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap-style: balance;
+  }
 }
 
 /* 표는 예외: anywhere가 최소 폭을 줄여 칸이 좁아지며 '미/국', 'ElevenL/abs'처럼 낱말을 끊었다.
@@ -196,10 +243,14 @@ table {
   }
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 6px;
+/* base 층: 층 밖에 두었더니 border-radius 6px가 rounded-* 유틸리티를 이겨, 키보드로 초점이 가면 알약 단추·카드·검색 칸이
+   모서리 6px로 모양이 바뀌었다(411). 층 안이면 제 모서리가 이기고, 모서리가 없는 글 링크만 6px로 둥근 테두리를 받는다. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
 /* 모바일 메뉴: details 안의 summary 화살표를 숨긴다 */
@@ -236,6 +287,50 @@ summary::-webkit-details-marker {
 [data-reveal="hidden"] {
   opacity: 0;
   transform: translateY(2rem);
+}
+/* 인쇄엔 스크롤이 없어, 내리지 않고 바로 인쇄하면 홈 기능 칸 넷의 폰 그림판이 투명하게 찍혔다(364). */
+@media print {
+  [data-reveal="hidden"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 앱 안 웹뷰(?app=1, layout의 머리 글이 html[data-app]을 붙임): 앱에 제목줄·뒤로 단추가 있으니 사이트 머리글·바닥글·판 목록·
+   '본문으로 건너뛰기'를 숨기고, 붙박이 머리글 몫의 스크롤 여백도 줄인다(349). */
+html[data-app] body > header,
+html[data-app] body > footer,
+html[data-app] body > a[href="#main"],
+html[data-app] nav[aria-label="문서 버전"] {
+  display: none;
+}
+html[data-app] {
+  scroll-padding-top: 1rem;
+}
+/* 1024 이상(아이패드 가로 앱)의 옆 조항 목차: 머리글 몫(top-24)이 빠지니 위로 붙인다 — 숨긴 머리글 자리 96px가 비어 있었다(374). */
+html[data-app] nav[aria-label="조항 목차"] {
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
+}
+/* 약관·방침: 앱 제목줄이 이미 '이용 약관'·'개인정보 처리방침'이라 큰 제목은 눈에서만 숨기고(화면 읽기엔 남김) 위 여백을 줄인다
+   — 머리글·판 목록이 빠져 제목 위가 88px 비었다(352). */
+html[data-app] [data-legal] {
+  padding-top: 1.25rem;
+}
+html[data-app] [data-legal-head] {
+  margin-top: 0;
+}
+html[data-app] [data-legal-head] h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-app] [data-legal-head] h1 + p {
+  margin-top: 0;
 }
 
 /* 인쇄: 흰 바탕·검은 글자, 여백은 종이에 맞게. 메뉴·푸터·목차는 각 요소의 print:hidden으로 뺀다. */
@@ -319,7 +414,8 @@ summary::-webkit-details-marker {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  html[data-ready] {
     scroll-behavior: auto;
   }
   *,

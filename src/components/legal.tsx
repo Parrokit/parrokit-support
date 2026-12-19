@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Children, isValidElement } from "react";
 import { joinDot, joinDots } from "./joinDots";
 import LegalToc, { type TocItem } from "./LegalToc";
+import TocLabel from "./TocLabel";
 import ScrollRegion from "./ScrollRegion";
 
 export type LegalVersion = { href: string; label: string; current?: boolean };
@@ -29,7 +30,7 @@ export function Article({ num, title, children }: ArticleProps) {
 // 인쇄: 옆으로 미는 상자(overflow)는 크롬이 장 사이에서 쪼개지 않아 표가 통째로 다음 장으로 가고 조 제목만 남았다 — 인쇄 땐 overflow를 풀어 줄 단위로 넘어가게(331).
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <ScrollRegion label="옆으로 밀어 보는 표" className="overflow-x-auto rounded-2xl bg-surface focus-visible:rounded-2xl print:overflow-visible">
+    <ScrollRegion label="옆으로 밀어 보는 표" className="overflow-x-auto rounded-2xl bg-surface forced-colors:border focus-visible:rounded-2xl print:overflow-visible">
       <table role="table" className="w-full text-sm text-left">
         <thead className="text-foreground max-sm:hidden">
           <tr role="row">
@@ -91,7 +92,7 @@ export function LegalPage({
   );
 
   return (
-    <div className="page-container py-12 sm:py-16">
+    <div data-legal className="page-container py-12 sm:py-16 short:py-6">
       <div className="mx-auto max-w-6xl">
         {/* 폰 폭에선 '← 홈'과 판 칩을 늘 두 줄로. 한 줄에 5px 모자라서, 글꼴이 늦게 바뀔 때 1줄↔2줄이 되며 아래가 밀렸다. */}
         <nav aria-label="문서 버전" className="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between print:hidden">
@@ -115,7 +116,7 @@ export function LegalPage({
           </ul>
         </nav>
 
-        <header className="mt-10 max-w-3xl print:mt-0">
+        <header data-legal-head className="mt-10 max-w-3xl print:mt-0">
           <h1 className="text-4xl font-bold tracking-tight lg:text-5xl">{title}</h1>
           <p className="mt-4 text-base leading-relaxed text-text-2 sm:text-lg">{joinDot(intro)}</p>
           <p className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
@@ -129,13 +130,13 @@ export function LegalPage({
         </header>
 
         {toc.length ? (
-          <details className="mt-8 rounded-2xl bg-surface px-5 lg:hidden print:hidden">
+          <details className="mt-8 rounded-2xl bg-surface px-5 forced-colors:border lg:hidden print:hidden">
             <summary className="cursor-pointer py-3.5 text-sm font-semibold">목차</summary>
             <ol className="space-y-1 pb-4 text-sm text-text-2">
               {toc.map((t) => (
                 <li key={t.id}>
                   <a href={`#${t.id}`} className="block py-1 hover:text-foreground">
-                    {t.label}
+                    <TocLabel label={t.label} />
                   </a>
                 </li>
               ))}
@@ -143,7 +144,9 @@ export function LegalPage({
           </details>
         ) : null}
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[220px_1fr] print:mt-8 print:block">
+        {/* 옆 목차 칸 228px — 220px이면 글 칸이 143px라 '(개인정보처리방침의 변경)'(150px)이 '변경)'만 둘째 줄로 떨어졌다. 띄어쓰기가 하나뿐이라
+            balance로는 못 고르고, 8px 넓혀 한 줄로(468, 1280 외톨이 마지막 1곳). */}
+        <div className="mt-12 grid gap-12 lg:grid-cols-[228px_1fr] print:mt-8 print:block">
           <aside className="hidden lg:block print:hidden">
             <LegalToc items={toc} />
           </aside>

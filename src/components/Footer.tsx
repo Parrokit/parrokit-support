@@ -26,8 +26,10 @@ const linkClass = "-my-1.5 inline-block py-1.5 text-text-2 transition-colors hov
 export default function Footer() {
   return (
     <footer className="mt-auto border-t border-border bg-surface print:hidden">
-      <div className="page-container grid grid-cols-2 gap-x-8 gap-y-12 pt-16 pb-14 sm:gap-x-12 lg:grid-cols-[1.6fr_1fr_1fr]">
-        <div className="col-span-2 space-y-4 lg:col-span-1">
+      {/* 폰에선 '서비스' 칸을 글 폭만큼만(auto) — 반반이면 고객지원 칸이 좁아 메일이 '@' 앞에서 두 줄로 꺾였다(368).
+          768부터 세 칸 한 줄 — 로고 줄 + 반반 두 칸이라 바닥글이 425px였다. 1.6fr면 768에서 칸 169px로 메일(168px)이 빠듯해 md는 1.2fr(370). */}
+      <div className="page-container grid grid-cols-[auto_1fr] gap-x-8 gap-y-12 pt-16 pb-14 sm:grid-cols-2 sm:gap-x-12 md:grid-cols-[1.2fr_1fr_1fr] lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="col-span-2 space-y-4 md:col-span-1">
           <Link href="/" className="inline-flex items-center gap-3">
             <Logo size={36} className="rounded-[10px]" />
             <span className="text-lg font-bold">패로킷</span>
